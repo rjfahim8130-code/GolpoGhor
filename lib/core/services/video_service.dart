@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../constants/supabase_constants.dart';
 import '../models/video_model.dart';
 import 'auth_service.dart';
+import '../utils/public_code_utils.dart';
 
 class VideoService {
   final SupabaseClient _client = Supabase.instance.client;
@@ -130,6 +131,7 @@ class VideoService {
     if (category != null && category.isNotEmpty) {
       row['category'] = category;
     }
+    row['public_code'] = PublicCodeUtils.generate();
 
     final data = await _client.from(SupabaseConstants.videoPosts).insert(row).select().single();
     return VideoModel.fromJson(Map<String, dynamic>.from(data));

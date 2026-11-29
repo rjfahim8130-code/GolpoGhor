@@ -472,8 +472,8 @@ class AppEn {
     'noOpenReports': 'No open reports',
     'typeLabel': 'Type',
     'reasonLabel': 'Reason',
-    'videoFeatureDescOn': 'On — everyone can view and upload videos',
-    'videoFeatureDescOff': 'Off — all video-related UI will be hidden',
+    'videoFeatureDescOn': 'On — viewing and new video posts allowed',
+    'videoFeatureDescOff': 'Off — new video posts blocked; existing videos still visible',
     'accessDenied': 'Access denied',
     'adminOnlyScreen': 'This screen is for admins only.',
     'moderationHint':

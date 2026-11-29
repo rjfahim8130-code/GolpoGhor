@@ -491,8 +491,8 @@ class AppBn {
     'noOpenReports': 'কোনো খোলা রিপোর্ট নেই',
     'typeLabel': 'ধরন',
     'reasonLabel': 'কারণ',
-    'videoFeatureDescOn': 'চালু — সবাই ভিডিও দেখতে ও আপলোড করতে পারবে',
-    'videoFeatureDescOff': 'বন্ধ — ভিডিও সংক্রান্ত সব লুকানো থাকবে',
+    'videoFeatureDescOn': 'চালু — ভিডিও দেখা ও নতুন পোস্ট করা যাবে',
+    'videoFeatureDescOff': 'বন্ধ — নতুন ভিডিও পোস্ট বন্ধ; আগের ভিডিও দেখা যাবে',
     'accessDenied': 'অ্যাক্সেস নেই',
     'adminOnlyScreen': 'এই স্ক্রিন শুধু অ্যাডমিনের জন্য।',
     'moderationHint':

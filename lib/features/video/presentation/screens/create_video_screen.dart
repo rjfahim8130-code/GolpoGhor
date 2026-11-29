@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/video_feature_provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
@@ -15,7 +16,6 @@ import 'package:video_player/video_player.dart';
 import '../../../../core/constants/category_catalog.dart';
 import '../../../../core/constants/video_constants.dart';
 import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/providers/video_feature_provider.dart';
 import '../../../../core/services/media_compress_service.dart';
 import '../../../../core/services/r2_storage_service.dart';
 import '../../../../core/services/video_service.dart';
@@ -242,6 +242,23 @@ class _CreateVideoScreenState extends ConsumerState<CreateVideoScreen> {
   // lib/features/video/presentation/screens/create_video_screen.dart (Part 2)
   @override
   Widget build(BuildContext context) {
+    final videoOn = ref.watch(videoFeatureProvider);
+    if (!videoOn) {
+      final l10n = context.l10n;
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              l10n.videoFeatureDisabled,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
     final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? _bgDark : _bgLight;

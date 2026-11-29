@@ -35,7 +35,7 @@ class AppLocalizations {
     return key; // fallback
   }
 
-  String get appName => 'গল্পঘর';
+  String get appName => t('appName');
   String get appTagline => t('appTagline');
   String get welcomeFooter => t('welcomeFooter');
 

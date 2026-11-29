@@ -5,6 +5,7 @@ import '../constants/supabase_constants.dart';
 import '../models/content_block_model.dart';
 import '../models/episode_model.dart';
 import 'auth_service.dart';
+import '../utils/public_code_utils.dart';
 
 class EpisodeService {
   final SupabaseClient _client = Supabase.instance.client;
@@ -108,6 +109,7 @@ class EpisodeService {
           'content_blocks': contentBlocks.map((e) => e.toJson()).toList(),
           'is_published': true,
         })
+          'public_code': PublicCodeUtils.generate(),
         .select()
         .single();
 

@@ -21,7 +21,7 @@ class GolpoGhorApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
-      title: 'গল্পঘর',
+      title: 'GolpoGhor',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

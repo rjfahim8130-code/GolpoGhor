@@ -8,6 +8,7 @@ import '../constants/supabase_constants.dart';
 import '../models/content_block_model.dart';
 import '../models/story_model.dart';
 import 'auth_service.dart';
+import '../utils/public_code_utils.dart';
 
 class StoryService {
   final SupabaseClient _client = Supabase.instance.client;
@@ -178,6 +179,7 @@ class StoryService {
           'is_published': !isDraft,
           'is_draft': isDraft,
         })
+          'public_code': PublicCodeUtils.generate(),
         .select()
         .single();
 

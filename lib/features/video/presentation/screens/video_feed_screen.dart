@@ -89,18 +89,7 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final videoOn = ref.watch(videoFeatureProvider);
-
-    if (!videoOn) {
-      return Scaffold(
-        backgroundColor: const Color(0xFF18191A),
-        body: Center(
-          child: Text(
-            l10n.videoFeatureDisabled,
-            style: const TextStyle(color: Colors.white),
-          ),
-        ),
-      );
-    }
+    // Feature off = block NEW posts only; existing feed still visible.
 
     if (_loading) {
       return const Scaffold(

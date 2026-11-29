@@ -92,25 +92,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
   }
 
-  Future<void> _pickCover() async {
-    final x = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-    );
-    if (x == null) return;
-    setState(() => _saving = true);
-    try {
-      final url = await _storage.uploadCover(File(x.path));
-      if (!mounted) return;
-      setState(() => _coverUrl = url);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$e')));
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
+  // Cover photo is admin-only; users cannot change it.
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -129,14 +111,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           _avatarUrl != null &&
           _avatarUrl != _oldAvatarUrl) {
         await _storage.deleteByUrl(_oldAvatarUrl);
-      }
-
-      // পুরনো cover R2 থেকে ডিলিট
-      if (_oldCoverUrl != null &&
-          _oldCoverUrl!.isNotEmpty &&
-          _coverUrl != null &&
-          _coverUrl != _oldCoverUrl) {
-        await _storage.deleteByUrl(_oldCoverUrl);
       }
 
       await ref.read(sessionCacheProvider.notifier).save(updated);
@@ -206,7 +180,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             children: [
               // Cover image
               GestureDetector(
-                onTap: _saving ? null : _pickCover,
+                onTap: null, // admin-managed cover only
                 child: Container(
                   height: 130,
                   width: double.infinity,

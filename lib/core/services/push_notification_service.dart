@@ -57,7 +57,7 @@ class PushNotificationService {
             final message = latest['message'] as String? ?? 'নতুন নোটিফিকেশন';
             showNotification(
               id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-              title: 'গল্পঘর',
+              title: 'GolpoGhor',
               body: message,
             );
           }

@@ -9,6 +9,7 @@ class VideoModel {
   final List<String> tags;
   final String videoUrl;
   final String? thumbnailUrl;
+  final String? publicCode;
   final int durationSeconds;
   final String? seriesId;
   final String? seriesTitle;
@@ -36,6 +37,7 @@ class VideoModel {
     this.tags = const [],
     required this.videoUrl,
     this.thumbnailUrl,
+    this.publicCode,
     this.durationSeconds = 0,
     this.seriesId,
     this.seriesTitle,
@@ -91,6 +93,7 @@ class VideoModel {
       tags: tags,
       videoUrl: json['video_url'] as String? ?? '',
       thumbnailUrl: json['thumbnail_url'] as String?,
+      publicCode: json['public_code'] as String?,
       durationSeconds: (json['duration_seconds'] as num?)?.toInt() ?? 0,
       seriesId: json['series_id'] as String?,
       seriesTitle: json['series_title'] as String?,
@@ -121,6 +124,7 @@ class VideoModel {
       'tags': tags,
       'video_url': videoUrl,
       'thumbnail_url': thumbnailUrl,
+      'public_code': publicCode,
       'duration_seconds': durationSeconds,
       'series_id': seriesId,
       'series_title': seriesTitle,
@@ -143,6 +147,7 @@ class VideoModel {
     List<String>? tags,
     String? videoUrl,
     String? thumbnailUrl,
+    String? publicCode,
     int? durationSeconds,
     String? seriesId,
     String? seriesTitle,
@@ -169,6 +174,7 @@ class VideoModel {
       tags: tags ?? this.tags,
       videoUrl: videoUrl ?? this.videoUrl,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+      publicCode: publicCode ?? this.publicCode,
       durationSeconds: durationSeconds ?? this.durationSeconds,
       seriesId: seriesId ?? this.seriesId,
       seriesTitle: seriesTitle ?? this.seriesTitle,
