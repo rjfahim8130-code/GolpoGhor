@@ -171,8 +171,8 @@ class NovelService {
           'cover_url': coverUrl,
           'is_published': !isDraft,
           'is_draft': isDraft,
-        })
           'public_code': PublicCodeUtils.generate(),
+        })
         .select()
         .single();
 

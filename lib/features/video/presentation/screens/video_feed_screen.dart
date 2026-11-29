@@ -88,8 +88,7 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final videoOn = ref.watch(videoFeatureProvider);
-    // Feature off = block NEW posts only; existing feed still visible.
+    ref.watch(videoFeatureProvider); // rebuild when admin toggles; create gated elsewhere
 
     if (_loading) {
       return const Scaffold(

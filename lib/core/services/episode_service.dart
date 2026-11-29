@@ -108,8 +108,8 @@ class EpisodeService {
           'title': title.trim(),
           'content_blocks': contentBlocks.map((e) => e.toJson()).toList(),
           'is_published': true,
-        })
           'public_code': PublicCodeUtils.generate(),
+        })
         .select()
         .single();
 

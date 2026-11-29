@@ -178,8 +178,8 @@ class StoryService {
           'content_blocks': blocksJson,
           'is_published': !isDraft,
           'is_draft': isDraft,
-        })
           'public_code': PublicCodeUtils.generate(),
+        })
         .select()
         .single();
 
