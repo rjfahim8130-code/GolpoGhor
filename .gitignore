@@ -23,3 +23,8 @@ build/debug-info/
 # Misc
 .DS_Store
 *.log
+
+# Android / iOS local artifacts
+android/.gradle/
+ios/Pods/
+ios/.symlinks/

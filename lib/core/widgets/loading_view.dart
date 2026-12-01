@@ -18,7 +18,7 @@ class LoadingView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const CircularProgressIndicator(color: _brandGreen),
-          if (message != null) ...[
+          if (message != null && message!.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(
               message!,

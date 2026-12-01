@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/app_localizations.dart';
@@ -47,7 +48,17 @@ class _NotificationScreenState extends State<NotificationScreen> {
       _error = null;
     });
     try {
-      await _service.clearOld();
+      // Throttle cleanup to once per day (avoid DB write on every open)
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final last = prefs.getInt('notif_cleanup_last') ?? 0;
+        final now = DateTime.now().millisecondsSinceEpoch;
+        if (now - last > 86400000) {
+          await _service.clearOld();
+          await prefs.setInt('notif_cleanup_last', now);
+        }
+      } catch (_) {}
+
       final list = await _service.getMine(
         limit: AppConstants.notificationPageSize,
       );
@@ -125,7 +136,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   String _textFor(BuildContext context, NotificationModel n) {
     final l10n = context.l10n;
-    final name = n.actorDisplayName;
+    final name = n.actorDisplayName.isNotEmpty
+        ? n.actorDisplayName
+        : l10n.user;
     switch (n.type) {
       case 'like':
         return '$name ${l10n.notifReacted}';

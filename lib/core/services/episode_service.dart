@@ -1,10 +1,13 @@
 // lib/core/services/episode_service.dart
+import 'dart:convert';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../constants/supabase_constants.dart';
 import '../models/content_block_model.dart';
 import '../models/episode_model.dart';
 import 'auth_service.dart';
+import 'r2_storage_service.dart';
 import '../utils/public_code_utils.dart';
 
 class EpisodeService {
@@ -54,12 +57,18 @@ class EpisodeService {
     );
   }
 
-  Future<List<EpisodeModel>> getByNovel(String novelId) async {
-    final data = await _client
+  Future<List<EpisodeModel>> getByNovel(
+    String novelId, {
+    bool includeDrafts = false,
+  }) async {
+    var q = _client
         .from(SupabaseConstants.episodes)
         .select(_selectWithAuthor)
-        .eq('novel_id', novelId)
-        .order('chapter_number', ascending: true);
+        .eq('novel_id', novelId);
+    if (!includeDrafts) {
+      q = q.eq('is_published', true);
+    }
+    final data = await q.order('chapter_number', ascending: true);
     return (data as List)
         .map((e) => EpisodeModel.fromJson(
               _mapWithAuthor(Map<String, dynamic>.from(e as Map)),
@@ -129,7 +138,10 @@ class EpisodeService {
     };
     if (title != null) map['title'] = title.trim();
     if (contentBlocks != null) {
-      map['content_blocks'] = contentBlocks.map((e) => e.toJson()).toList();
+      final json = contentBlocks.map((e) => e.toJson()).toList();
+      final bytes = utf8.encode(jsonEncode(json)).length;
+      if (bytes > 500 * 1024) throw AppException('contentTooLarge');
+      map['content_blocks'] = json;
     }
 
     final data = await _client
@@ -145,6 +157,26 @@ class EpisodeService {
   Future<void> deleteEpisode(String episodeId) async {
     final uid = _uid;
     if (uid == null) throw AppException('notLoggedIn');
+
+    // Cascade delete R2 images from content blocks
+    try {
+      final row = await _client
+          .from(SupabaseConstants.episodes)
+          .select('content_blocks')
+          .eq('id', episodeId)
+          .eq('author_id', uid)
+          .maybeSingle();
+      if (row != null) {
+        final storage = R2StorageService();
+        final blocks = row['content_blocks'] as List? ?? [];
+        for (final b in blocks) {
+          if (b is Map && b['image_url'] != null) {
+            await storage.deleteByUrl(b['image_url'].toString());
+          }
+        }
+      }
+    } catch (_) {}
+
     await _client
         .from(SupabaseConstants.episodes)
         .delete()

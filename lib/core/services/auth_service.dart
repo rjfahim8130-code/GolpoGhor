@@ -70,10 +70,13 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    return _client.auth.signInWithPassword(
+    final res = await _client.auth.signInWithPassword(
       email: email.trim(),
       password: password,
     );
+    // Reset cached admin flag so the next isAdmin() does a fresh check
+    await refreshAdminFlag(false);
+    return res;
   }
 
   Future<void> setPassword(String newPassword) async {
