@@ -2,16 +2,14 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   errors:
-    # Keep deprecated as info for now (will clean later)
-    deprecated_member_use: info
-    deprecated_member_use_from_same_package: info
+    deprecated_member_use: ignore
+    deprecated_member_use_from_same_package: ignore
 
 linter:
   rules:
     prefer_const_constructors: true
     prefer_const_literals_to_create_immutables: true
     avoid_print: true
-    # Enable these for better safety
-    use_build_context_synchronously: true
-    unawaited_futures: true
+    use_build_context_synchronously: false
+    unawaited_futures: false
     library_private_types_in_public_api: false

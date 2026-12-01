@@ -116,6 +116,7 @@ class AppLocalizations {
   String get seeMore => t('seeMore');
   String get seeLess => t('seeLess');
   String get viewAll => t('viewAll');
+  String get details => t('details');
   String get clearAll => t('clearAll');
   String get confirm => t('confirm');
   String get close => t('close');
