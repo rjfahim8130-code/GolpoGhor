@@ -8,6 +8,7 @@ import '../constants/supabase_constants.dart';
 import '../models/content_block_model.dart';
 import '../models/story_model.dart';
 import 'auth_service.dart';
+import 'r2_storage_service.dart';
 import '../utils/public_code_utils.dart';
 
 class StoryService {
@@ -236,6 +237,31 @@ class StoryService {
   Future<void> deleteStory(String storyId) async {
     final uid = _uid;
     if (uid == null) throw AppException('notLoggedIn');
+
+    // Cascade delete media from R2 before removing DB row
+    try {
+      final row = await _client
+          .from(SupabaseConstants.stories)
+          .select('cover_url, content_blocks')
+          .eq('id', storyId)
+          .eq('author_id', uid)
+          .maybeSingle();
+
+      if (row != null) {
+        final storage = R2StorageService();
+        await storage.deleteByUrl(row['cover_url'] as String?);
+
+        final blocks = row['content_blocks'] as List? ?? [];
+        for (final b in blocks) {
+          if (b is Map && b['image_url'] != null) {
+            await storage.deleteByUrl(b['image_url'].toString());
+          }
+        }
+      }
+    } catch (_) {
+      // Media delete is best-effort; still remove the DB row
+    }
+
     await _client
         .from(SupabaseConstants.stories)
         .delete()

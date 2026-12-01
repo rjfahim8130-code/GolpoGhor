@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../constants/supabase_constants.dart';
 import '../models/video_model.dart';
 import 'auth_service.dart';
+import 'r2_storage_service.dart';
 import '../utils/public_code_utils.dart';
 
 class VideoService {
@@ -169,7 +170,30 @@ class VideoService {
   Future<void> deleteVideo(String videoId) async {
     final uid = _uid;
     if (uid == null) throw AppException('notLoggedIn');
-    await _client.from(SupabaseConstants.videoPosts).delete().eq('id', videoId).eq('author_id', uid);
+
+    // Cascade delete video file + thumbnail from R2
+    try {
+      final row = await _client
+          .from(SupabaseConstants.videoPosts)
+          .select('video_url, thumbnail_url')
+          .eq('id', videoId)
+          .eq('author_id', uid)
+          .maybeSingle();
+
+      if (row != null) {
+        final storage = R2StorageService();
+        await storage.deleteByUrl(row['video_url'] as String?);
+        await storage.deleteByUrl(row['thumbnail_url'] as String?);
+      }
+    } catch (_) {
+      // best-effort
+    }
+
+    await _client
+        .from(SupabaseConstants.videoPosts)
+        .delete()
+        .eq('id', videoId)
+        .eq('author_id', uid);
   }
 
   Future<bool> isSaved(String videoId) async {

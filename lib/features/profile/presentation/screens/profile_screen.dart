@@ -75,7 +75,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 3, vsync: this);
+    // Start with 2 tabs; will expand to 3 if video feature is on
+    _tab = TabController(length: 2, vsync: this);
     _load();
   }
 
@@ -168,6 +169,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       }
 
       if (!mounted) return;
+
+      // Recreate TabController when video tab visibility changes
+      final desiredLength = videoOn ? 3 : 2;
+      if (_tab.length != desiredLength) {
+        final oldIndex = _tab.index.clamp(0, desiredLength - 1);
+        _tab.dispose();
+        _tab = TabController(
+          length: desiredLength,
+          vsync: this,
+          initialIndex: oldIndex,
+        );
+      }
+
       setState(() {
         _user = user;
         _following = following;

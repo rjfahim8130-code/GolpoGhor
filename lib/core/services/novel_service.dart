@@ -6,6 +6,7 @@ import '../constants/supabase_constants.dart';
 import '../models/episode_model.dart';
 import '../models/novel_model.dart';
 import 'auth_service.dart';
+import 'r2_storage_service.dart';
 import '../utils/public_code_utils.dart';
 
 class NovelService {
@@ -220,6 +221,37 @@ class NovelService {
   Future<void> deleteNovel(String novelId) async {
     final uid = _uid;
     if (uid == null) throw AppException('notLoggedIn');
+
+    // Cascade delete R2 media from episodes + novel cover
+    try {
+      final storage = R2StorageService();
+
+      final eps = await _client
+          .from(SupabaseConstants.episodes)
+          .select('content_blocks')
+          .eq('novel_id', novelId)
+          .eq('author_id', uid);
+
+      for (final ep in (eps as List)) {
+        final blocks = (ep as Map)['content_blocks'] as List? ?? [];
+        for (final b in blocks) {
+          if (b is Map && b['image_url'] != null) {
+            await storage.deleteByUrl(b['image_url'].toString());
+          }
+        }
+      }
+
+      final novel = await _client
+          .from(SupabaseConstants.novels)
+          .select('cover_url')
+          .eq('id', novelId)
+          .eq('author_id', uid)
+          .maybeSingle();
+      await storage.deleteByUrl(novel?['cover_url'] as String?);
+    } catch (_) {
+      // best-effort
+    }
+
     await _client
         .from(SupabaseConstants.episodes)
         .delete()
