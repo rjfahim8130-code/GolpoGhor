@@ -217,7 +217,7 @@ class OfflineService {
 
   Future<void> remove(String id) async {
     final f = await _file(id);
-    if (!await f.exists()) await f.delete();
+    if (await f.exists()) await f.delete();
     final ids = await _ids();
     ids.remove(id);
     await _setIds(ids);

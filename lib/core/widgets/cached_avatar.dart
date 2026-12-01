@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,7 +15,16 @@ class CachedAvatar extends StatelessWidget {
   final Color? backgroundColor;
   final Color? textColor;
 
-  const CachedAvatar({super.key, this.userId, this.imageUrl, required this.name, this.radius = 20, this.tappable = true, this.backgroundColor, this.textColor});
+  const CachedAvatar({
+    super.key,
+    this.userId,
+    this.imageUrl,
+    required this.name,
+    this.radius = 20,
+    this.tappable = true,
+    this.backgroundColor,
+    this.textColor,
+  });
 
   void _openProfile(BuildContext context) {
     if (!tappable) return;
@@ -25,29 +35,39 @@ class CachedAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasImage = imageUrl != null && imageUrl!.trim().isNotEmpty;
-    final initial = name.trim().isNotEmpty ? name.trim().substring(0, 1) : '?';
+    final trimmed = name.trim();
+    // Use characters package so Bangla conjuncts (ক্ষ, ত্র, জ্ঞ etc.) stay intact
+    final initial = trimmed.isNotEmpty ? trimmed.characters.first : '?';
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
-    // ডার্ক মোডে হালকা সবুজ, লাইট মোডে হালকা সবুজ
-    final bg = backgroundColor ?? AppColors.primary.withValues(alpha: 0.15);
+
+    final bg = backgroundColor ??
+        (isDark
+            ? AppColors.primary.withValues(alpha: 0.22)
+            : AppColors.primary.withValues(alpha: 0.15));
     final fg = textColor ?? AppColors.primary;
 
     final avatar = CircleAvatar(
       radius: radius,
       backgroundColor: bg,
       backgroundImage: hasImage ? CachedNetworkImageProvider(imageUrl!) : null,
-      child: hasImage ? null : Text(
-        initial, 
-        style: TextStyle(color: fg, fontWeight: FontWeight.bold, fontSize: radius * 0.85)
-      ),
+      child: hasImage
+          ? null
+          : Text(
+              initial,
+              style: TextStyle(
+                color: fg,
+                fontWeight: FontWeight.bold,
+                fontSize: radius * 0.85,
+              ),
+            ),
     );
 
     if (!tappable || userId == null || userId!.isEmpty) return avatar;
 
     return GestureDetector(
-      onTap: () => _openProfile(context), 
-      behavior: HitTestBehavior.opaque, 
-      child: avatar
+      onTap: () => _openProfile(context),
+      behavior: HitTestBehavior.opaque,
+      child: avatar,
     );
   }
 }
