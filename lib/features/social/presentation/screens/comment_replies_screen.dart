@@ -83,7 +83,10 @@ class _CommentRepliesScreenState extends ConsumerState<CommentRepliesScreen> {
                   child: CommentTile(
                     comment: widget.parentComment,
                     myId: _auth.currentUser?.id,
-                    onLike: () {},
+                    onLike: () async {
+                      await _service.toggleCommentLike(widget.parentComment.id);
+                      if (mounted) _load();
+                    },
                     onReply: null,
                   ),
                 ),

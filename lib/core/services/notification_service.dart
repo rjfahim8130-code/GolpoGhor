@@ -52,12 +52,15 @@ class NotificationService {
   Future<int> unreadCount() async {
     final uid = _uid;
     if (uid == null) return 0;
-    final data = await _client
-        .from(SupabaseConstants.notifications)
-        .select('id')
-        .eq('user_id', uid)
-        .eq('is_read', false);
-    return (data as List).length;
+    try {
+      return await _client
+          .from(SupabaseConstants.notifications)
+          .count(CountOption.exact)
+          .eq('user_id', uid)
+          .eq('is_read', false);
+    } catch (_) {
+      return 0;
+    }
   }
 
   Future<void> markRead(String notificationId) async {

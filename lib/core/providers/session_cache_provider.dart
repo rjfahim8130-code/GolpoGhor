@@ -27,11 +27,13 @@ class SessionCacheNotifier extends StateNotifier<UserModel?> {
       final prefs = await SharedPreferences.getInstance();
       final id = prefs.getString(_keyId);
       if (id == null) return;
+      final rawAvatar = prefs.getString(_keyAvatar);
       state = UserModel(
         id: id,
         fullName: prefs.getString(_keyName),
         nickname: prefs.getString(_keyNickname),
-        avatarUrl: prefs.getString(_keyAvatar),
+        // Empty string → null so UI shows initials instead of broken image
+        avatarUrl: (rawAvatar == null || rawAvatar.isEmpty) ? null : rawAvatar,
         isAdmin: prefs.getBool(_keyIsAdmin) ?? false,
         profileSetupDone: prefs.getBool(_keySetupDone) ?? false,
       );
