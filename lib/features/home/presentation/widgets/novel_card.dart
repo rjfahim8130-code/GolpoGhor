@@ -84,12 +84,12 @@ class _NovelCardState extends State<NovelCard> {
     final catKey = CategoryCatalog.normalize(novel.category);
     final categoryLabel = catKey != null ? l10n.t(catKey) : '';
 
-    final badgeText =
-        categoryLabel.isNotEmpty ? 'উপন্যাস: $categoryLabel' : 'উপন্যাস';
+    final badgeText = categoryLabel.isNotEmpty
+        ? '${l10n.novel}: $categoryLabel'
+        : l10n.novel;
     final me = Supabase.instance.client.auth.currentUser?.id;
     final showFollow =
         me != null && me != novel.authorId && novel.authorId.isNotEmpty;
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -265,7 +265,7 @@ class _NovelCardState extends State<NovelCard> {
                   Icon(Icons.menu_book_outlined, size: 15, color: secondary),
                   const SizedBox(width: 4),
                   Text(
-                    '${novel.episodeCount} পর্ব',
+                    '${novel.episodeCount} ${l10n.episodeLabel}',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -274,7 +274,7 @@ class _NovelCardState extends State<NovelCard> {
                   ),
                   const Spacer(),
                   Text(
-                    isBn ? 'বিস্তারিত' : 'Details',
+                    l10n.details,
                     style: const TextStyle(
                       color: _brandGreen,
                       fontWeight: FontWeight.bold,

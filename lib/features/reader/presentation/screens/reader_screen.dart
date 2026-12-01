@@ -170,7 +170,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
       setState(() => _loading = false);
       _recordHistory();
     } catch (_) {
-      final offline = await _offlineService.get(widget.id);
+      // Episodes are stored with "ep_" prefix in OfflineService
+      final offlineKey = _isStory ? widget.id : 'ep_${widget.id}';
+      final offline = await _offlineService.get(offlineKey);
       if (offline != null) {
         if (!mounted) return;
         setState(() {

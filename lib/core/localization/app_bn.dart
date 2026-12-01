@@ -92,6 +92,7 @@ class AppBn {
     'seeMore': 'আরও দেখুন',
     'seeLess': 'কম দেখুন',
     'viewAll': 'সব দেখুন',
+    'details': 'বিস্তারিত',
     'clearAll': 'সব মুছুন',
     'confirm': 'নিশ্চিত',
     'close': 'বন্ধ',

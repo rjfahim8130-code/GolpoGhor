@@ -80,7 +80,9 @@ class _StoryCardState extends State<StoryCard> {
 
     final catKey = CategoryCatalog.normalize(story.category);
     final categoryLabel = catKey != null ? l10n.t(catKey) : '';
-    final badgeText = categoryLabel.isNotEmpty ? 'গল্প: $categoryLabel' : 'গল্প';
+    final badgeText = categoryLabel.isNotEmpty
+        ? '${l10n.story}: $categoryLabel'
+        : l10n.story;
 
     final me = Supabase.instance.client.auth.currentUser?.id;
     final showFollow =
@@ -204,7 +206,8 @@ class _StoryCardState extends State<StoryCard> {
                 const SizedBox(height: 6),
                 Text(
                   desc,
-                  maxLines: _expanded ? 20 : 2,
+                  maxLines: _expanded ? null : 2,
+                  overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 13, color: secondary, height: 1.35),
                 ),

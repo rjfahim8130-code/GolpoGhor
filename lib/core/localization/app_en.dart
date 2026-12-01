@@ -87,6 +87,7 @@ class AppEn {
     'seeMore': 'See more',
     'seeLess': 'See less',
     'viewAll': 'View all',
+    'details': 'Details',
     'clearAll': 'Clear all',
     'confirm': 'Confirm',
     'close': 'Close',

@@ -82,7 +82,8 @@ class _EpisodeCardState extends State<EpisodeCard> {
         ? episode.title
         : '${l10n.episodeLabel} ${episode.chapterNumber}';
 
-    final badgeText = '${l10n.novel}: পর্ব ${episode.chapterNumber}';
+    final badgeText =
+        '${l10n.novel}: ${l10n.episodeLabel} ${episode.chapterNumber}';
     final me = Supabase.instance.client.auth.currentUser?.id;
     final showFollow =
         me != null && me != episode.authorId && episode.authorId.isNotEmpty;
@@ -153,15 +154,6 @@ class _EpisodeCardState extends State<EpisodeCard> {
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Text(
-                            '0 ${l10n.followers}',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: secondary,
-                              height: 1.15,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
                           Text(
                             TimeAgo.of(context, episode.createdAt),
                             style: TextStyle(
