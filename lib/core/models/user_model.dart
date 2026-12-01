@@ -1,4 +1,5 @@
 // lib/core/models/user_model.dart
+import 'package:characters/characters.dart';
 
 class UserModel {
   final String id;
@@ -125,6 +126,7 @@ class UserModel {
   String get initial {
     final n = displayName.trim();
     if (n.isEmpty) return '?';
-    return n.substring(0, 1);
+    // Use characters so Bangla conjuncts stay intact
+    return n.characters.first;
   }
 }

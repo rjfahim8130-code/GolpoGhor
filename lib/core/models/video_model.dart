@@ -104,7 +104,7 @@ class VideoModel {
       saveCount: (json['save_count'] as num?)?.toInt() ?? 0,
       isPublished: json['is_published'] as bool? ?? true,
       isDraft: json['is_draft'] as bool? ?? false,
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
       updatedAt: json['updated_at'] != null ? DateTime.tryParse(json['updated_at'].toString()) : null,
       authorName: json['author_name'] as String?,
       authorNickname: json['author_nickname'] as String?,

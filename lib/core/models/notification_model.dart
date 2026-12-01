@@ -51,7 +51,7 @@ class NotificationModel {
       targetId: json['target_id'] as String?,
       message: json['message'] as String?,
       isRead: json['is_read'] as bool? ?? false,
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
       actorName: name ?? json['actor_name'] as String?,
       actorNickname: nickname ?? json['actor_nickname'] as String?,
       actorAvatar: avatar ?? json['actor_avatar'] as String?,

@@ -72,7 +72,7 @@ class CommentModel {
       likeCount: (json['like_count'] as num?)?.toInt() ?? 0,
       isDeleted: json['is_deleted'] as bool? ?? false,
       // ডেট প্যার্স ফেইল করলে ১৯৭০ সাল দেখাবে, ভুল টাইমলাইন এড়াতে
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
       authorName: name ?? json['author_name'] as String?,
       authorNickname: nickname ?? json['author_nickname'] as String?,
       authorAvatar: avatar ?? json['author_avatar'] as String?,

@@ -90,6 +90,8 @@ class AppEn {
     'details': 'Details',
     'commentDeleted': 'Comment deleted',
     'mentioned': 'mentioned',
+    'blockedUsers': 'Blocked users',
+    'noBlockedUsers': 'No blocked users yet',
     'clearAll': 'Clear all',
     'confirm': 'Confirm',
     'close': 'Close',

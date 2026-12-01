@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/empty_view.dart';
 
 class BlockedUsersScreen extends StatelessWidget {
   const BlockedUsersScreen({super.key});
@@ -14,16 +14,16 @@ class BlockedUsersScreen extends StatelessWidget {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.settings),
+        title: Text(l10n.t('blockedUsers')),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
       ),
-      body: EmptyState(
+      body: EmptyView(
         icon: Icons.block,
-        title: l10n.noData,
-        subtitle: l10n.noFollowers,
+        title: l10n.t('noBlockedUsers'),
+        subtitle: l10n.t('noBlockedUsers'),
       ),
     );
   }

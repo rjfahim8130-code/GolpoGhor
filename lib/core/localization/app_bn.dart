@@ -95,6 +95,8 @@ class AppBn {
     'details': 'বিস্তারিত',
     'commentDeleted': 'মন্তব্য মুছে ফেলা হয়েছে',
     'mentioned': 'উল্লেখ',
+    'blockedUsers': 'ব্লক করা ইউজার',
+    'noBlockedUsers': 'এখনো কাউকে ব্লক করা হয়নি',
     'clearAll': 'সব মুছুন',
     'confirm': 'নিশ্চিত',
     'close': 'বন্ধ',
