@@ -57,13 +57,26 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
     super.dispose();
   }
 
+  String get _tabKey {
+    switch (_selectedTab) {
+      case 1:
+        return 'popular';
+      case 2:
+        return 'trending';
+      case 3:
+        return 'following';
+      default:
+        return 'foryou';
+    }
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final list = await _service.getFeed(limit: 40);
+      final list = await _service.getFeed(limit: 40, tab: _tabKey);
       if (!mounted) return;
       if (widget.focusVideoId != null) {
         final i = list.indexWhere((v) => v.id == widget.focusVideoId);
@@ -75,7 +88,11 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
       setState(() {
         _items = list;
         _loading = false;
+        _currentIndex = 0;
       });
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -184,8 +201,11 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
                             Expanded(
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
-                                onTap: () =>
-                                    setState(() => _selectedTab = index),
+                                onTap: () {
+                                  if (_selectedTab == index) return;
+                                  setState(() => _selectedTab = index);
+                                  _load();
+                                },
                                 child: Padding(
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 6),

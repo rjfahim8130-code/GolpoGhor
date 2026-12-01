@@ -78,15 +78,49 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     });
     try {
       final history = await _historyService.getAll();
-      final results = await Future.wait([
-        _storyService.getFeed(limit: _limit, offset: 0),
-        _novelService.getFeed(limit: 8, offset: 0),
-        _episodeService.getFeed(limit: 10, offset: 0),
-      ]);
 
-      final stories = results[0] as List<StoryModel>;
-      final novels = results[1] as List<NovelModel>;
-      final episodes = results[2] as List<EpisodeModel>;
+      List<StoryModel> stories;
+      List<NovelModel> novels;
+      List<EpisodeModel> episodes = [];
+
+      switch (_selectedTab) {
+        case 1: // Popular
+          final results = await Future.wait([
+            _storyService.getPopular(limit: _limit),
+            _novelService.getPopular(limit: 12),
+          ]);
+          stories = results[0] as List<StoryModel>;
+          novels = results[1] as List<NovelModel>;
+          break;
+        case 2: // Trending
+          final results = await Future.wait([
+            _storyService.getTrending(limit: _limit),
+            _novelService.getTrending(limit: 12),
+          ]);
+          stories = results[0] as List<StoryModel>;
+          novels = results[1] as List<NovelModel>;
+          break;
+        case 3: // Following – fall back to regular feed for now
+          // (can be enhanced with author_id IN follows later)
+          final results = await Future.wait([
+            _storyService.getFeed(limit: _limit, offset: 0),
+            _novelService.getFeed(limit: 8, offset: 0),
+            _episodeService.getFeed(limit: 10, offset: 0),
+          ]);
+          stories = results[0] as List<StoryModel>;
+          novels = results[1] as List<NovelModel>;
+          episodes = results[2] as List<EpisodeModel>;
+          break;
+        default: // For You
+          final results = await Future.wait([
+            _storyService.getFeed(limit: _limit, offset: 0),
+            _novelService.getFeed(limit: 8, offset: 0),
+            _episodeService.getFeed(limit: 10, offset: 0),
+          ]);
+          stories = results[0] as List<StoryModel>;
+          novels = results[1] as List<NovelModel>;
+          episodes = results[2] as List<EpisodeModel>;
+      }
 
       final combined = <dynamic>[...stories, ...novels, ...episodes];
       combined.sort((a, b) {
@@ -103,7 +137,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           ..clear()
           ..addAll(combined);
         _offset = stories.length;
-        _hasMore = stories.length >= _limit;
+        _hasMore = stories.length >= _limit && _selectedTab == 0;
         _loading = false;
       });
     } catch (_) {
@@ -180,7 +214,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               Expanded(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _selectedTab = index),
+                  onTap: () {
+                    if (_selectedTab == index) return;
+                    setState(() => _selectedTab = index);
+                    _load();
+                  },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Text(
@@ -278,9 +316,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         ),
                         GestureDetector(
                           onTap: () => context.push(RouteNames.history),
-                          child: const Text(
-                            'See More',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.viewAll,
+                            style: const TextStyle(
                               fontSize: 12,
                               color: _brandGreen,
                               fontWeight: FontWeight.w600,
