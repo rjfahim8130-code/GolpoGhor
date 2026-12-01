@@ -93,6 +93,8 @@ class AppBn {
     'seeLess': 'কম দেখুন',
     'viewAll': 'সব দেখুন',
     'details': 'বিস্তারিত',
+    'commentDeleted': 'মন্তব্য মুছে ফেলা হয়েছে',
+    'mentioned': 'উল্লেখ',
     'clearAll': 'সব মুছুন',
     'confirm': 'নিশ্চিত',
     'close': 'বন্ধ',

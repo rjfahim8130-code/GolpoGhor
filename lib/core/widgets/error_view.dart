@@ -23,7 +23,11 @@ class ErrorView extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primaryText =
         isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
-    final finalMessage = message.isEmpty ? l10n.somethingWentWrong : message;
+
+    // If a raw key is passed, try to translate it; otherwise show as-is.
+    final finalMessage = message.isEmpty
+        ? l10n.somethingWentWrong
+        : l10n.t(message);
     final finalRetry = retryLabel ?? l10n.retry;
 
     return Center(
@@ -41,8 +45,8 @@ class ErrorView extends StatelessWidget {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
+              FilledButton(
+                style: FilledButton.styleFrom(
                   backgroundColor: _brandGreen,
                   foregroundColor: Colors.white,
                 ),

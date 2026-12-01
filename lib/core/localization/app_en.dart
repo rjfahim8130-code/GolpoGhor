@@ -88,6 +88,8 @@ class AppEn {
     'seeLess': 'See less',
     'viewAll': 'View all',
     'details': 'Details',
+    'commentDeleted': 'Comment deleted',
+    'mentioned': 'mentioned',
     'clearAll': 'Clear all',
     'confirm': 'Confirm',
     'close': 'Close',

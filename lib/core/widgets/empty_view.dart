@@ -54,8 +54,11 @@ class EmptyView extends StatelessWidget {
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 16),
-              TextButton(
-                style: TextButton.styleFrom(foregroundColor: _brandGreen),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: _brandGreen,
+                  foregroundColor: Colors.white,
+                ),
                 onPressed: onAction,
                 child: Text(actionLabel!),
               ),

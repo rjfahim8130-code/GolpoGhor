@@ -43,6 +43,21 @@ class CommentTile extends StatelessWidget {
     final isMine = myId != null && myId == comment.userId;
     final displayName = comment.displayAuthorOr(l10n.user);
 
+    // Soft-deleted comment
+    if (comment.isDeleted) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(isReply ? 48 : 12, 6, 12, 6),
+        child: Text(
+          '[${l10n.t('commentDeleted')}]',
+          style: TextStyle(
+            color: secondary,
+            fontStyle: FontStyle.italic,
+            fontSize: 13,
+          ),
+        ),
+      );
+    }
+
     return Padding(
       padding: EdgeInsets.fromLTRB(isReply ? 48 : 12, 6, 12, 6),
       child: Row(
@@ -118,7 +133,7 @@ class CommentTile extends StatelessWidget {
                       ),
                       const SizedBox(width: 3),
                       Text(
-                        '${comment.mentionedUserIds.length} mention',
+                        '${comment.mentionedUserIds.length} ${l10n.t('mentioned')}',
                         style: const TextStyle(
                           fontSize: 10,
                           color: _warningColor,

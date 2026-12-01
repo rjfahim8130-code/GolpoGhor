@@ -134,7 +134,11 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
     if (text.isEmpty) return;
     setState(() => _sending = true);
     try {
-      final mentionedIds = _mentioned.map((u) => u.id).toList();
+      // Only keep mentions that are still present in the typed text
+      final mentionedIds = _mentioned
+          .where((u) => text.contains('@${u.displayName}'))
+          .map((u) => u.id)
+          .toList();
 
       if (_isStory) {
         await _service.addStoryComment(
@@ -494,6 +498,7 @@ class _MentionPickerState extends State<_MentionPicker> {
   final _auth = AuthService();
   List<UserModel> _results = [];
   bool _loading = false;
+  int _searchToken = 0; // cancels stale async responses
 
   @override
   void initState() {
@@ -509,10 +514,12 @@ class _MentionPickerState extends State<_MentionPicker> {
 
   Future<void> _search() async {
     final q = widget.query.trim();
+    final token = ++_searchToken;
     setState(() => _loading = true);
     try {
       final myId = _auth.currentUser?.id;
       if (myId == null) {
+        if (!mounted || token != _searchToken) return;
         setState(() {
           _results = [];
           _loading = false;
@@ -520,8 +527,9 @@ class _MentionPickerState extends State<_MentionPicker> {
         return;
       }
       final list = await _follow.getFollowing(myId);
+      if (!mounted || token != _searchToken) return;
+
       if (q.isEmpty) {
-        if (!mounted) return;
         setState(() {
           _results = list.take(5).toList();
           _loading = false;
@@ -536,13 +544,13 @@ class _MentionPickerState extends State<_MentionPicker> {
           .take(8)
           .toList();
 
-      if (!mounted) return;
+      if (!mounted || token != _searchToken) return;
       setState(() {
         _results = filtered;
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || token != _searchToken) return;
       setState(() {
         _results = [];
         _loading = false;
