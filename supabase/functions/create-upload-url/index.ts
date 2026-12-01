@@ -6,45 +6,72 @@ import { AwsClient } from "https://esm.sh/aws4fetch@1.0.20";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
 };
 
+const ALLOWED_FOLDERS = [
+  "stories/",
+  "novels/",
+  "episodes/",
+  "videos/",
+  "avatars/",
+  "covers/",
+];
+
+const ALLOWED_CONTENT_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "video/mp4",
+  "video/quicktime",
+  "application/octet-stream",
+];
+
+function json(body: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: cors });
+  }
 
   try {
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "unauthorized" }), {
-        status: 401,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
-    }
+    if (!authHeader) return json({ error: "unauthorized" }, 401);
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_ANON_KEY")!,
       { global: { headers: { Authorization: authHeader } } },
     );
-    const { data: { user }, error: userErr } = await supabase.auth.getUser();
-    if (userErr || !user) {
-      return new Response(JSON.stringify({ error: "unauthorized" }), {
-        status: 401,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
-    }
+
+    const {
+      data: { user },
+      error: userErr,
+    } = await supabase.auth.getUser();
+    if (userErr || !user) return json({ error: "unauthorized" }, 401);
 
     const body = await req.json();
     const path = String(body.path || "");
     const contentType = String(body.contentType || "application/octet-stream");
-    if (!path || path.includes("..") || !path.startsWith(`${body.folder || path.split("/")[0]}/`) && !path.includes(`/${user.id}/`)) {
-      // must contain uid segment
-      if (!path.includes(`/${user.id}/`)) {
-        return new Response(JSON.stringify({ error: "invalid_path" }), {
-          status: 400,
-          headers: { ...cors, "Content-Type": "application/json" },
-        });
-      }
+
+    // --- Path validation (simplified & strict) ---
+    if (!path || path.includes("..") || path.startsWith("/")) {
+      return json({ error: "invalid_path" }, 400);
+    }
+    if (!path.includes(`/${user.id}/`)) {
+      return json({ error: "forbidden_path" }, 403);
+    }
+    if (!ALLOWED_FOLDERS.some((p) => path.startsWith(p))) {
+      return json({ error: "invalid_folder" }, 400);
+    }
+    if (!ALLOWED_CONTENT_TYPES.includes(contentType)) {
+      return json({ error: "invalid_content_type" }, 400);
     }
 
     const accountId = Deno.env.get("R2_ACCOUNT_ID")!;
@@ -60,7 +87,9 @@ serve(async (req) => {
       service: "s3",
     });
 
-    const endpoint = `https://${accountId}.r2.cloudflarestorage.com/${bucket}/${path}`;
+    const endpoint =
+      `https://${accountId}.r2.cloudflarestorage.com/${bucket}/${path}`;
+
     // Presign PUT for 10 minutes
     const signed = await client.sign(
       new Request(endpoint, {
@@ -70,18 +99,13 @@ serve(async (req) => {
       { aws: { signQuery: true } },
     );
 
-    // aws4fetch signQuery puts signature in URL
     const uploadUrl = signed.url;
-    const publicUrl = publicBase ? `${publicBase.replace(/\/$/, "")}/${path}` : "";
+    const publicUrl = publicBase
+      ? `${publicBase.replace(/\/$/, "")}/${path}`
+      : "";
 
-    return new Response(
-      JSON.stringify({ uploadUrl, publicUrl, path }),
-      { status: 200, headers: { ...cors, "Content-Type": "application/json" } },
-    );
+    return json({ uploadUrl, publicUrl, path });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
-      status: 500,
-      headers: { ...cors, "Content-Type": "application/json" },
-    });
+    return json({ error: String(e) }, 500);
   }
 });

@@ -38,73 +38,86 @@ class BookmarkService {
     return map;
   }
 
+  /// Shared toggle helper – reduces duplication across story/novel/episode.
+  Future<bool> _toggle(String field, String id) async {
+    final uid = _uid;
+    if (uid == null) throw AppException('notLoggedIn');
+
+    final existing = await _client
+        .from(SupabaseConstants.bookmarks)
+        .select('id')
+        .eq('user_id', uid)
+        .eq(field, id)
+        .maybeSingle();
+
+    if (existing != null) {
+      await _client
+          .from(SupabaseConstants.bookmarks)
+          .delete()
+          .eq('user_id', uid)
+          .eq(field, id);
+      return false;
+    }
+
+    await _client
+        .from(SupabaseConstants.bookmarks)
+        .insert({'user_id': uid, field: id});
+    return true;
+  }
+
   Future<bool> isStoryBookmarked(String storyId) async {
     final uid = _uid;
     if (uid == null) return false;
     try {
-      final data = await _client.from(SupabaseConstants.bookmarks).select('id').eq('user_id', uid).eq('story_id', storyId).maybeSingle();
+      final data = await _client
+          .from(SupabaseConstants.bookmarks)
+          .select('id')
+          .eq('user_id', uid)
+          .eq('story_id', storyId)
+          .maybeSingle();
       return data != null;
     } catch (_) {
       return false;
     }
   }
 
-  Future<bool> toggleStoryBookmark(String storyId) async {
-    final uid = _uid;
-    if (uid == null) throw AppException('notLoggedIn');
-
-    final existing = await _client.from(SupabaseConstants.bookmarks).select('id').eq('user_id', uid).eq('story_id', storyId).maybeSingle();
-    if (existing != null) {
-      await _client.from(SupabaseConstants.bookmarks).delete().eq('user_id', uid).eq('story_id', storyId);
-      return false;
-    }
-    await _client.from(SupabaseConstants.bookmarks).insert({'user_id': uid, 'story_id': storyId});
-    return true;
-  }
+  Future<bool> toggleStoryBookmark(String storyId) =>
+      _toggle('story_id', storyId);
 
   Future<bool> isNovelBookmarked(String novelId) async {
     final uid = _uid;
     if (uid == null) return false;
     try {
-      final data = await _client.from(SupabaseConstants.bookmarks).select('id').eq('user_id', uid).eq('novel_id', novelId).maybeSingle();
+      final data = await _client
+          .from(SupabaseConstants.bookmarks)
+          .select('id')
+          .eq('user_id', uid)
+          .eq('novel_id', novelId)
+          .maybeSingle();
       return data != null;
     } catch (_) {
       return false;
     }
   }
 
-  Future<bool> toggleNovelBookmark(String novelId) async {
-    final uid = _uid;
-    if (uid == null) throw AppException('notLoggedIn');
+  Future<bool> toggleNovelBookmark(String novelId) =>
+      _toggle('novel_id', novelId);
 
-    final existing = await _client.from(SupabaseConstants.bookmarks).select('id').eq('user_id', uid).eq('novel_id', novelId).maybeSingle();
-    if (existing != null) {
-      await _client.from(SupabaseConstants.bookmarks).delete().eq('user_id', uid).eq('novel_id', novelId);
-      return false;
-    }
-    await _client.from(SupabaseConstants.bookmarks).insert({'user_id': uid, 'novel_id': novelId});
-    return true;
-  }
-
-  Future<bool> toggleEpisodeBookmark(String episodeId) async {
-    final uid = _uid;
-    if (uid == null) throw AppException('notLoggedIn');
-
-    final existing = await _client.from(SupabaseConstants.bookmarks).select('id').eq('user_id', uid).eq('episode_id', episodeId).maybeSingle();
-    if (existing != null) {
-      await _client.from(SupabaseConstants.bookmarks).delete().eq('user_id', uid).eq('episode_id', episodeId);
-      return false;
-    }
-    await _client.from(SupabaseConstants.bookmarks).insert({'user_id': uid, 'episode_id': episodeId});
-    return true;
-  }
+  Future<bool> toggleEpisodeBookmark(String episodeId) =>
+      _toggle('episode_id', episodeId);
 
   Future<List<StoryModel>> getSavedStories() async {
     final uid = _uid;
     if (uid == null) return [];
 
     try {
-      final data = await _client.from(SupabaseConstants.bookmarks).select(_savedStorySelect).eq('user_id', uid).not('story_id', 'is', null).order('created_at', ascending: false);
+      final data = await _client
+          .from(SupabaseConstants.bookmarks)
+          .select(_savedStorySelect)
+          .eq('user_id', uid)
+          .not('story_id', 'is', null)
+          .order('created_at', ascending: false);
+
       final list = <StoryModel>[];
       for (final row in data as List) {
         final s = (row as Map)['stories'];
@@ -126,7 +139,13 @@ class BookmarkService {
     if (uid == null) return [];
 
     try {
-      final data = await _client.from(SupabaseConstants.bookmarks).select(_savedNovelSelect).eq('user_id', uid).not('novel_id', 'is', null).order('created_at', ascending: false);
+      final data = await _client
+          .from(SupabaseConstants.bookmarks)
+          .select(_savedNovelSelect)
+          .eq('user_id', uid)
+          .not('novel_id', 'is', null)
+          .order('created_at', ascending: false);
+
       final list = <NovelModel>[];
       for (final row in data as List) {
         final n = (row as Map)['novels'];
@@ -143,12 +162,16 @@ class BookmarkService {
     }
   }
 
+  /// Uses count query instead of fetching all rows.
   Future<int> getTotalBookmarkCount() async {
     final uid = _uid;
     if (uid == null) return 0;
     try {
-      final data = await _client.from(SupabaseConstants.bookmarks).select('id').eq('user_id', uid);
-      return (data as List).length;
+      final result = await _client
+          .from(SupabaseConstants.bookmarks)
+          .count(CountOption.exact)
+          .eq('user_id', uid);
+      return result;
     } catch (_) {
       return 0;
     }
@@ -158,8 +181,12 @@ class BookmarkService {
     final uid = _uid;
     if (uid == null) return 0;
     try {
-      final data = await _client.from(SupabaseConstants.bookmarks).select('id').eq('user_id', uid).not('story_id', 'is', null);
-      return (data as List).length;
+      final result = await _client
+          .from(SupabaseConstants.bookmarks)
+          .count(CountOption.exact)
+          .eq('user_id', uid)
+          .not('story_id', 'is', null);
+      return result;
     } catch (_) {
       return 0;
     }
@@ -169,8 +196,12 @@ class BookmarkService {
     final uid = _uid;
     if (uid == null) return 0;
     try {
-      final data = await _client.from(SupabaseConstants.bookmarks).select('id').eq('user_id', uid).not('novel_id', 'is', null);
-      return (data as List).length;
+      final result = await _client
+          .from(SupabaseConstants.bookmarks)
+          .count(CountOption.exact)
+          .eq('user_id', uid)
+          .not('novel_id', 'is', null);
+      return result;
     } catch (_) {
       return 0;
     }

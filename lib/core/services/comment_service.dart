@@ -111,19 +111,14 @@ class CommentService {
     }
 
     if (mentionedUserIds.isNotEmpty) {
-      final targetType = _targetTypeFor(
-        storyId: storyId,
-        episodeId: episodeId,
-        novelId: novelId,
-        videoId: videoId,
-      );
-      final targetId = storyId ?? episodeId ?? novelId ?? videoId ?? '';
+      // Point mention notification to the comment itself so the
+      // notification screen can navigate to the right place.
       await _notif.createMentions(
         mentionedUserIds: mentionedUserIds,
         actorId: uid,
         commentId: created.id,
-        targetType: targetType ?? 'story',
-        targetId: targetId,
+        targetType: 'comment',
+        targetId: created.id,
       );
     }
 
@@ -303,20 +298,45 @@ class CommentService {
     String? videoId,
   }) async {
     if (storyId != null) {
-      final all = await _client.from(SupabaseConstants.comments).select('id').eq('story_id', storyId);
-      await _client.from(SupabaseConstants.stories).update({'comment_count': (all as List).length}).eq('id', storyId);
+      final c = await _client
+          .from(SupabaseConstants.comments)
+          .count(CountOption.exact)
+          .eq('story_id', storyId);
+      await _client
+          .from(SupabaseConstants.stories)
+          .update({'comment_count': c})
+          .eq('id', storyId);
     }
     if (episodeId != null) {
-      final all = await _client.from(SupabaseConstants.comments).select('id').eq('episode_id', episodeId);
-      await _client.from(SupabaseConstants.episodes).update({'comment_count': (all as List).length}).eq('id', episodeId);
+      final c = await _client
+          .from(SupabaseConstants.comments)
+          .count(CountOption.exact)
+          .eq('episode_id', episodeId);
+      await _client
+          .from(SupabaseConstants.episodes)
+          .update({'comment_count': c})
+          .eq('id', episodeId);
     }
     if (novelId != null) {
-      final all = await _client.from(SupabaseConstants.comments).select('id').eq('novel_id', novelId);
-      await _client.from(SupabaseConstants.novels).update({'comment_count': (all as List).length}).eq('id', novelId);
+      final c = await _client
+          .from(SupabaseConstants.comments)
+          .count(CountOption.exact)
+          .eq('novel_id', novelId);
+      await _client
+          .from(SupabaseConstants.novels)
+          .update({'comment_count': c})
+          .eq('id', novelId);
     }
     if (videoId != null) {
-      final all = await _client.from(SupabaseConstants.comments).select('id').eq('video_id', videoId);
-      await _client.from(SupabaseConstants.videoPosts).update({'comment_count': (all as List).length}).eq('id', videoId);
+      final c = await _client
+          .from(SupabaseConstants.comments)
+          .count(CountOption.exact)
+          .eq('video_id', videoId);
+      await _client
+          .from(SupabaseConstants.videoPosts)
+          .update({'comment_count': c})
+          .eq('id', videoId);
     }
   }
 }
+
