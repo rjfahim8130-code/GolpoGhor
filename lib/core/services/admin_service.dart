@@ -11,6 +11,9 @@ class AdminService {
   final SupabaseClient _client = Supabase.instance.client;
 
   Future<bool> isAdmin() async {
+    // Use cached value when available to avoid repeated network calls
+    if (AuthService().isAdminSync) return true;
+
     try {
       final email = _client.auth.currentUser?.email;
       if (email == null || email.isEmpty) {

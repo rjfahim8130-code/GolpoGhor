@@ -52,7 +52,8 @@ class ReactionPicker {
     }
   }
 
-  static Future<String?> show(BuildContext context) {
+  /// [current] – currently selected reaction (highlighted in the sheet).
+  static Future<String?> show(BuildContext context, {String? current}) {
     final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sheetBg =
@@ -96,11 +97,21 @@ class ReactionPicker {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: AppConstants.reactionTypes.map((type) {
+                    final selected = current == type;
                     return InkWell(
                       onTap: () => Navigator.pop(ctx, type),
                       borderRadius: BorderRadius.circular(12),
-                      child: Padding(
+                      child: Container(
                         padding: const EdgeInsets.all(8),
+                        decoration: selected
+                            ? BoxDecoration(
+                                border: Border.all(
+                                  color: _brandGreen,
+                                  width: 2,
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                              )
+                            : null,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -111,8 +122,13 @@ class ReactionPicker {
                             const SizedBox(height: 4),
                             Text(
                               name(context, type),
-                              style:
-                                  TextStyle(fontSize: 11, color: primaryText),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: primaryText,
+                                fontWeight: selected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
                             ),
                           ],
                         ),

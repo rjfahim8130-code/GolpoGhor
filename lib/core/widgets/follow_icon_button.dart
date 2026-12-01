@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../localization/app_localizations.dart';
 import '../providers/follow_status_provider.dart';
 import '../services/follow_service.dart';
 
@@ -36,7 +37,8 @@ class FollowIconButton extends ConsumerWidget {
             ),
           );
         }
-        return GestureDetector(
+        return InkWell(
+          borderRadius: BorderRadius.circular(size),
           onTap: () async {
             ref.read(followBusyProvider(userId).notifier).state = true;
             try {
@@ -44,12 +46,16 @@ class FollowIconButton extends ConsumerWidget {
               ref.invalidate(followStatusProvider(userId));
             } catch (e) {
               if (context.mounted) {
+                final msg = e.toString().replaceAll('Exception: ', '').trim();
+                final l10n = context.l10n;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(e.toString())),
+                  SnackBar(content: Text(l10n.t(msg))),
                 );
               }
             } finally {
+              // Always reset busy + refresh status
               ref.read(followBusyProvider(userId).notifier).state = false;
+              ref.invalidate(followStatusProvider(userId));
             }
           },
           child: Icon(
