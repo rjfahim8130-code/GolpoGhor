@@ -207,8 +207,9 @@ class _StoryCardState extends State<StoryCard> {
                 Text(
                   desc,
                   maxLines: _expanded ? null : 2,
-                  overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
-                  overflow: TextOverflow.ellipsis,
+                  overflow: _expanded
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 13, color: secondary, height: 1.35),
                 ),
                 if (longDesc)

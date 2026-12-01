@@ -44,16 +44,21 @@ class VideoService {
     int offset = 0,
     String tab = 'foryou',
   }) async {
-    var q = _client
+    final base = _client
         .from(SupabaseConstants.videoPosts)
         .select(_selectWithAuthor)
         .eq('is_published', true)
         .eq('is_draft', false);
 
+    final dynamic data;
     if (tab == 'popular') {
-      q = q.order('reaction_count', ascending: false);
+      data = await base
+          .order('reaction_count', ascending: false)
+          .range(offset, offset + limit - 1);
     } else if (tab == 'trending') {
-      q = q.order('view_count', ascending: false);
+      data = await base
+          .order('view_count', ascending: false)
+          .range(offset, offset + limit - 1);
     } else if (tab == 'following') {
       final uid = _uid;
       if (uid == null) return [];
@@ -66,12 +71,16 @@ class VideoService {
           .whereType<String>()
           .toList();
       if (ids.isEmpty) return [];
-      q = q.inFilter('author_id', ids).order('created_at', ascending: false);
+      data = await base
+          .inFilter('author_id', ids)
+          .order('created_at', ascending: false)
+          .range(offset, offset + limit - 1);
     } else {
-      q = q.order('created_at', ascending: false);
+      data = await base
+          .order('created_at', ascending: false)
+          .range(offset, offset + limit - 1);
     }
 
-    final data = await q.range(offset, offset + limit - 1);
     return _mapList(data);
   }
 
