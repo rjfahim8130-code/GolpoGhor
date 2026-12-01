@@ -4,14 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../constants/supabase_constants.dart';
 import '../models/user_model.dart';
+import 'auth_service.dart';
 import 'notification_service.dart';
-
-class AppException implements Exception {
-  final String message;
-  AppException(this.message);
-  @override
-  String toString() => message;
-}
 
 class FollowService {
   final SupabaseClient _client = Supabase.instance.client;

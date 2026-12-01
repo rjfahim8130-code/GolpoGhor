@@ -904,12 +904,12 @@ class _NovelDetailsScreenState extends State<NovelDetailsScreen> {
   }
 
   Widget _epPlaceholder(int num) {
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
+    final l10n = context.l10n;
     return Container(
       color: _barGreen.withValues(alpha: 0.08),
       alignment: Alignment.center,
       child: Text(
-        isBn ? 'পর্ব $num' : 'Episode $num',
+        '${l10n.episodeLabel} $num',
         style: const TextStyle(
           color: _barGreen,
           fontWeight: FontWeight.bold,
