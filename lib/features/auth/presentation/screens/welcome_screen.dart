@@ -1,4 +1,3 @@
-// lib/features/auth/presentation/screens/welcome_screen.dart
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,8 +29,6 @@ class WelcomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 40),
-
-              // লোগো PNG
               Center(
                 child: Image.asset(
                   'assets/images/logo.png',
@@ -48,8 +45,6 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-
-              // অ্যাপের নাম
               Text(
                 l10n.appName,
                 textAlign: TextAlign.center,
@@ -60,36 +55,21 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-
-              // Tagline
               Text(
                 l10n.appTagline,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: secondaryText,
-                ),
+                style: TextStyle(fontSize: 15, color: secondaryText),
               ),
               const SizedBox(height: 20),
-
-              // Offline Link
               Center(
                 child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: _brandGreen,
-                  ),
+                  style: TextButton.styleFrom(foregroundColor: _brandGreen),
                   onPressed: () => context.push(RouteNames.offline),
-                  icon: const Icon(
-                    Icons.download_done_outlined,
-                    size: 20,
-                  ),
+                  icon: const Icon(Icons.download_done_outlined, size: 20),
                   label: Text(l10n.readOfflineStories),
                 ),
               ),
-
               const Spacer(),
-
-              // Login Button
               SizedBox(
                 height: 52,
                 child: ElevatedButton(
@@ -112,17 +92,12 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-
-              // Register Button
               SizedBox(
                 height: 52,
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _brandGreen,
-                    side: const BorderSide(
-                      color: _brandGreen,
-                      width: 1.5,
-                    ),
+                    side: const BorderSide(color: _brandGreen, width: 1.5),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -138,15 +113,10 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Footer
               Text(
                 l10n.welcomeFooter,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: secondaryText,
-                ),
+                style: TextStyle(fontSize: 11, color: secondaryText),
               ),
               const SizedBox(height: 8),
             ],

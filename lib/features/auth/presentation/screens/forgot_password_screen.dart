@@ -1,6 +1,3 @@
-// lib/features/auth/presentation/screens/forgot_password_screen.dart (Part 1)
-// Localization সহ
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -26,7 +23,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _pass2 = TextEditingController();
   final _auth = AuthService();
 
-  int _step = 0; // 0 = email, 1 = otp + password
+  int _step = 0;
   bool _loading = false;
   bool _obscure = true;
 
@@ -39,12 +36,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  /// Exception থেকে key বের করে l10n দিয়ে translate
   String _translateError(BuildContext context, Object e) {
     final raw = e.toString();
     final key = raw.replaceAll('Exception: ', '').trim();
-    final l10n = context.l10n;
-    return l10n.t(key);
+    return context.l10n.t(key);
   }
 
   Future<void> _sendOtp() async {
@@ -83,7 +78,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final p1 = _pass.text;
     final p2 = _pass2.text;
 
-    if (token.length < 4) {
+    if (token.length != 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.enterValidOtp)),
       );
@@ -123,7 +118,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (mounted) setState(() => _loading = false);
     }
   }
-  // lib/features/auth/presentation/screens/forgot_password_screen.dart (Part 2)
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -196,10 +191,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       color: Colors.white,
                     ),
                   )
-                : Text(
-                    l10n.sendOtp,
-                    style: const TextStyle(fontSize: 16),
-                  ),
+                : Text(l10n.sendOtp, style: const TextStyle(fontSize: 16)),
           ),
         ),
       ],

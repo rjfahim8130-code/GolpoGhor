@@ -1,5 +1,3 @@
-// lib/features/admin/presentation/screens/admin_report_detail_screen.dart
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,6 +27,12 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
   final _service = ReportService();
   bool _busy = false;
 
+  String _translateError(BuildContext context, Object e) {
+    final raw = e.toString();
+    final key = raw.replaceAll('Exception: ', '').trim();
+    return context.l10n.t(key);
+  }
+
   Future<void> _action(String action) async {
     final id = widget.report['id']?.toString();
     if (id == null) return;
@@ -36,13 +40,16 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
     try {
       if (action == 'reviewed') await _service.markReviewed(id);
       if (action == 'dismiss') await _service.dismiss(id);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.ok)),
-        );
-        context.pop();
-      }
-    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.ok)),
+      );
+      context.pop();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_translateError(context, e))),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -92,7 +99,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
                     const Icon(Icons.flag, color: _dangerColor),
                     const SizedBox(width: 8),
                     Text(
-                      '${l10n.typeLabel}:${r['target_type']}',
+                      '${l10n.typeLabel}: ${r['target_type']}',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: primaryText,
@@ -102,7 +109,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
                 ),
                 Divider(height: 20, color: borderColor),
                 Text(
-                  '${l10n.reasonLabel}:${r['reason']}',
+                  '${l10n.reasonLabel}: ${r['reason']}',
                   style: TextStyle(fontSize: 13, color: primaryText),
                 ),
                 const SizedBox(height: 8),
@@ -133,7 +140,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
             ),
             onPressed: _busy ? null : () => _action('dismiss'),
             icon: const Icon(Icons.close),
-            label: Text(l10n.cancel),
+            label: Text(l10n.dismiss),
           ),
         ],
       ),

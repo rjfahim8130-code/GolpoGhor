@@ -1,5 +1,3 @@
-// lib/features/admin/presentation/screens/admin_users_screen.dart
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,7 +5,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/services/admin_service.dart';
 import '../../../../core/widgets/cached_avatar.dart';
-import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../routing/route_names.dart';
@@ -140,9 +138,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                     ),
                     Expanded(
                       child: _filtered.isEmpty
-                          ? EmptyState(
+                          ? EmptyView(
                               icon: Icons.people_outline,
-                              title: l10n.noData,
+                              title: l10n.noUsers,
                             )
                           : ListView.separated(
                               itemCount: _filtered.length,

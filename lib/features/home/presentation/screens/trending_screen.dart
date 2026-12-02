@@ -1,6 +1,3 @@
-// lib/features/home/presentation/screens/trending_screen.dart
-// সংশোধিত: localization
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,6 +18,10 @@ class TrendingScreen extends StatefulWidget {
 }
 
 class _TrendingScreenState extends State<TrendingScreen> {
+  static const Color _bgLight = Color(0xFFFFFFFF);
+  static const Color _bgDark = Color(0xFF18191A);
+  static const Color _brandGreen = Color(0xFF159447);
+
   final _service = StoryService();
   List<StoryModel> _stories = [];
   bool _loading = true;
@@ -56,9 +57,18 @@ class _TrendingScreenState extends State<TrendingScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? _bgDark : _bgLight;
+    final primaryText =
+        isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
 
     return Scaffold(
+      backgroundColor: bg,
       appBar: AppBar(
+        backgroundColor: bg,
+        foregroundColor: primaryText,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Text(l10n.trending),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -79,6 +89,7 @@ class _TrendingScreenState extends State<TrendingScreen> {
                       title: l10n.noTrendingYet,
                     )
                   : RefreshIndicator(
+                      color: _brandGreen,
                       onRefresh: _load,
                       child: ListView.builder(
                         padding: const EdgeInsets.symmetric(vertical: 8),

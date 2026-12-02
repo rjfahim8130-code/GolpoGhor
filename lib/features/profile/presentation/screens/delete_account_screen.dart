@@ -1,5 +1,3 @@
-// lib/features/profile/presentation/screens/delete_account_screen.dart
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,11 +17,17 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   String? _reason;
   bool _busy = false;
 
+  String _translateError(BuildContext context, Object e) {
+    final raw = e.toString();
+    final key = raw.replaceAll('Exception: ', '').trim();
+    return context.l10n.t(key);
+  }
+
   Future<void> _confirm() async {
     final l10n = context.l10n;
     setState(() => _busy = true);
     try {
-      await AuthService().scheduleAccountDeletion();
+      await AuthService().scheduleAccountDeletion(reason: _reason);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.accountDeletionScheduled)),
@@ -31,8 +35,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       context.go(RouteNames.welcome);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_translateError(context, e))),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -85,7 +90,6 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           ),
           const SizedBox(height: 24),
           Text(
-            // ✅ FIX: 'l10n.reason' ছিল না, 'l10n.reasonLabel' ব্যবহার করা হলো
             '${l10n.reasonLabel}:',
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),

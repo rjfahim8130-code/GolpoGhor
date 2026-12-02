@@ -1,6 +1,3 @@
-// lib/features/auth/presentation/screens/onboarding_screen.dart
-// Localization সহ
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -158,9 +155,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     }
                   },
                   child: Text(
-                    _index < pages.length - 1
-                        ? l10n.next
-                        : l10n.getStarted,
+                    _index < pages.length - 1 ? l10n.next : l10n.getStarted,
                     style: const TextStyle(fontSize: 16),
                   ),
                 ),

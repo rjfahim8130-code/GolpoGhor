@@ -1,5 +1,3 @@
-// lib/features/profile/presentation/screens/blocked_users_screen.dart
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,7 +21,7 @@ class BlockedUsersScreen extends StatelessWidget {
       body: EmptyView(
         icon: Icons.block,
         title: l10n.t('noBlockedUsers'),
-        subtitle: l10n.t('noBlockedUsers'),
+        subtitle: l10n.t('blockedUsersHint'),
       ),
     );
   }

@@ -1,6 +1,3 @@
-// lib/features/profile/presentation/screens/follow_list_screen.dart
-// সংশোধিত: localization
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,7 +12,7 @@ import '../../../../routing/route_names.dart';
 
 class FollowListScreen extends StatefulWidget {
   final String userId;
-  final String mode; // followers | following
+  final String mode;
 
   const FollowListScreen({
     super.key,
