@@ -1,6 +1,3 @@
-// lib/features/video/presentation/screens/video_search_screen.dart
-// শুধু ভিডিও — SearchService.searchVideos() + focus query fix + Updated Imports
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -14,7 +11,9 @@ import '../../../../core/services/search_suggestion_service.dart';
 import '../../../../routing/route_names.dart';
 
 class VideoSearchScreen extends StatefulWidget {
-  const VideoSearchScreen({super.key});
+  final String? initialQuery;
+
+  const VideoSearchScreen({super.key, this.initialQuery});
 
   @override
   State<VideoSearchScreen> createState() => _VideoSearchScreenState();
@@ -41,9 +40,17 @@ class _VideoSearchScreenState extends State<VideoSearchScreen> {
   void initState() {
     super.initState();
     _loadMeta();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _focus.requestFocus();
-    });
+    final initial = widget.initialQuery?.trim() ?? '';
+    if (initial.isNotEmpty) {
+      _controller.text = initial;
+      _controller.selection =
+          TextSelection.collapsed(offset: initial.length);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _run(initial));
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _focus.requestFocus();
+      });
+    }
   }
 
   @override
@@ -102,13 +109,14 @@ class _VideoSearchScreenState extends State<VideoSearchScreen> {
   }
 
   void _apply(String q) {
+    _debounce?.cancel();
     _controller.text = q;
     _controller.selection = TextSelection.collapsed(offset: q.length);
     _run(q);
   }
 
   void _openVideo(VideoModel v) {
-    context.push('${RouteNames.videos}?focus=${v.id}');
+    context.push('${RouteNames.videos}?focus=${Uri.encodeComponent(v.id)}');
   }
 
   @override

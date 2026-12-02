@@ -1,11 +1,9 @@
-// lib/features/auth/presentation/screens/register_screen.dart
-// লোগো PNG + localization + full form validation + confirm password
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/services/auth_service.dart';
+import '../../../../core/utils/error_mapper.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../routing/route_names.dart';
 
@@ -39,14 +37,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  /// Exception থেকে key বের করে l10n দিয়ে translate
-  String _translateError(BuildContext context, Object e) {
-    final raw = e.toString();
-    final key = raw.replaceAll('Exception: ', '').trim();
-    final l10n = context.l10n;
-    return l10n.t(key);
-  }
-
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
@@ -73,7 +63,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text('${l10n.registerFailed}: ${_translateError(context, e)}'),
+              Text('${l10n.registerFailed}: ${ErrorMapper.get(context, e)}'),
         ),
       );
     } finally {
@@ -143,10 +133,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text(
                     l10n.createNewAccount,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: secondary,
-                    ),
+                    style: TextStyle(fontSize: 13, color: secondary),
                   ),
                   const SizedBox(height: 28),
                   TextFormField(
@@ -258,10 +245,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text(
                     l10n.registerConsent,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: secondary,
-                    ),
+                    style: TextStyle(fontSize: 11, color: secondary),
                   ),
                   const SizedBox(height: 12),
                   Row(

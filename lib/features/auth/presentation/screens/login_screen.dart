@@ -1,13 +1,12 @@
-// lib/features/auth/presentation/screens/login_screen.dart
-// লোগো PNG + localization + full form validation + session cache saving on login (সংশোধিত)
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/providers/session_cache_provider.dart';
+import '../../../../core/services/admin_service.dart';
 import '../../../../core/services/auth_service.dart';
+import '../../../../core/utils/error_mapper.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../routing/route_names.dart';
 
@@ -37,14 +36,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  /// Exception থেকে key বের করে l10n দিয়ে translate
-  String _translateError(BuildContext context, Object e) {
-    final raw = e.toString();
-    final key = raw.replaceAll('Exception: ', '').trim();
-    final l10n = context.l10n;
-    return l10n.t(key);
-  }
-
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
@@ -64,6 +55,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         debugPrint('LOGIN_PROFILE_CACHE_FAILED: $e');
       }
 
+      try {
+        await AdminService().isAdmin();
+      } catch (_) {}
+
       if (!mounted) return;
       final needs = await _auth.needsProfileSetup();
       if (!mounted) return;
@@ -73,7 +68,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final l10n = context.l10n;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${l10n.loginFailed}: ${_translateError(context, e)}'),
+          content: Text('${l10n.loginFailed}: ${ErrorMapper.get(context, e)}'),
         ),
       );
     } finally {
@@ -221,20 +216,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 24),
                   TextButton.icon(
                     onPressed: () => context.push(RouteNames.offline),
-                    icon: const Icon(
-                      Icons.download_done_outlined,
-                      size: 18,
-                    ),
+                    icon: const Icon(Icons.download_done_outlined, size: 18),
                     label: Text(l10n.readOfflineStories),
                   ),
                   const SizedBox(height: 16),
                   Text(
                     l10n.appName,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: secondary,
-                    ),
+                    style: TextStyle(fontSize: 11, color: secondary),
                   ),
                 ],
               ),

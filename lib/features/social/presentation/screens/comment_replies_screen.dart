@@ -1,11 +1,12 @@
-// lib/features/social/presentation/screens/comment_replies_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/comment_model.dart';
 import '../../../../core/services/auth_service.dart';
 import '../../../../core/services/comment_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../widgets/comment_tile.dart';
 
@@ -20,7 +21,8 @@ class CommentRepliesScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<CommentRepliesScreen> createState() => _CommentRepliesScreenState();
+  ConsumerState<CommentRepliesScreen> createState() =>
+      _CommentRepliesScreenState();
 }
 
 class _CommentRepliesScreenState extends ConsumerState<CommentRepliesScreen> {
@@ -49,12 +51,20 @@ class _CommentRepliesScreenState extends ConsumerState<CommentRepliesScreen> {
     }
   }
 
+  Future<void> _like(CommentModel c) async {
+    try {
+      await _service.toggleCommentLike(c.id);
+      if (mounted) _load();
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? AppColors.darkBg : AppColors.lightBg;
     final primaryText = isDark ? AppColors.darkText : AppColors.lightText;
+    final divider = isDark ? AppColors.darkDivider : AppColors.lightDivider;
 
     return Scaffold(
       backgroundColor: bg,
@@ -75,28 +85,21 @@ class _CommentRepliesScreenState extends ConsumerState<CommentRepliesScreen> {
                 Container(
                   decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(
-                        color: isDark ? AppColors.darkDivider : AppColors.lightDivider,
-                      ),
+                      bottom: BorderSide(color: divider),
                     ),
                   ),
                   child: CommentTile(
                     comment: widget.parentComment,
                     myId: _auth.currentUser?.id,
-                    onLike: () async {
-                      await _service.toggleCommentLike(widget.parentComment.id);
-                      if (mounted) _load();
-                    },
+                    onLike: () => _like(widget.parentComment),
                     onReply: null,
                   ),
                 ),
                 Expanded(
                   child: _replies.isEmpty
-                      ? Center(
-                          child: Text(
-                            l10n.noData,
-                            style: TextStyle(color: primaryText),
-                          ),
+                      ? EmptyView(
+                          icon: Icons.chat_bubble_outline,
+                          title: l10n.noComments,
                         )
                       : ListView.builder(
                           itemCount: _replies.length,
@@ -106,10 +109,7 @@ class _CommentRepliesScreenState extends ConsumerState<CommentRepliesScreen> {
                               comment: reply,
                               myId: _auth.currentUser?.id,
                               isReply: true,
-                              onLike: () async {
-                                await _service.toggleCommentLike(reply.id);
-                                _load();
-                              },
+                              onLike: () => _like(reply),
                             );
                           },
                         ),

@@ -1,6 +1,3 @@
-// lib/features/search/presentation/screens/search_screen.dart
-// ট্রেন্ডিং ও জনপ্রিয় বাটন এবং নিচের গাইড টেক্সট বাদ দেওয়া হয়েছে
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -111,6 +108,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _applyQuery(String q) {
+    _debounce?.cancel();
     _controller.text = q;
     _controller.selection = TextSelection.fromPosition(
       TextPosition(offset: q.length),
@@ -168,7 +166,6 @@ class _SearchScreenState extends State<SearchScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // ============ Popular Searches (Frequency) ============
         if (_topSearches.isNotEmpty) ...[
           Text(
             l10n.popularSearches,
@@ -190,14 +187,13 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           const SizedBox(height: 24),
         ],
-
-        // ============ Recent Searches ============
         if (_recent.isNotEmpty) ...[
           Row(
             children: [
               Text(
                 l10n.recent,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               const Spacer(),
               TextButton(
@@ -220,8 +216,6 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           const SizedBox(height: 24),
         ],
-
-        // ============ Categories (Writing Groups) ============
         Text(
           l10n.category,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -349,11 +343,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           if (u.isAdmin) ...[
             const SizedBox(width: 4),
-            const Icon(
-              Icons.shield,
-              size: 14,
-              color: AppColors.danger,
-            ),
+            const Icon(Icons.shield, size: 14, color: AppColors.danger),
           ],
         ],
       ),

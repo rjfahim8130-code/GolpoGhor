@@ -1,5 +1,3 @@
-// lib/features/history/presentation/screens/reading_history_screen.dart
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,7 +5,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/services/reading_history_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/time_ago.dart';
-import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../routing/route_names.dart';
 
@@ -86,7 +84,7 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
         foregroundColor: primaryText,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: Text(l10n.recent),
+        title: Text(l10n.history),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
@@ -102,10 +100,10 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
       body: _loading
           ? const LoadingView()
           : _items.isEmpty
-              ? EmptyState(
+              ? EmptyView(
                   icon: Icons.history,
-                  title: l10n.noData,
-                  subtitle: l10n.noDownloadsHint,
+                  title: l10n.noHistory,
+                  subtitle: l10n.historyEmptyHint,
                 )
               : ListView.builder(
                   padding: const EdgeInsets.symmetric(vertical: 8),
