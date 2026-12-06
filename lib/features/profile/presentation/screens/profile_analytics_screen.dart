@@ -49,21 +49,21 @@ class _ProfileAnalyticsScreenState
   List<VideoModel> _videos = [];
 
   int get _totalViews =>
-      _stories.fold(0, (s, e) => s + e.viewCount) +
-      _novels.fold(0, (s, e) => s + e.viewCount) +
-      _videos.fold(0, (s, e) => s + e.viewCount);
+      _stories.fold<int>(0, (s, e) => s + e.viewCount) +
+      _novels.fold<int>(0, (s, e) => s + e.viewCount) +
+      _videos.fold<int>(0, (s, e) => s + e.viewCount);
 
   int get _totalReactions =>
-      _stories.fold(0, (s, e) => s + e.reactionCount) +
-      _novels.fold(0, (s, e) => s + e.reactionCount) +
-      _videos.fold(0, (s, e) => s + e.reactionCount);
+      _stories.fold<int>(0, (s, e) => s + e.reactionCount) +
+      _novels.fold<int>(0, (s, e) => s + e.reactionCount) +
+      _videos.fold<int>(0, (s, e) => s + e.reactionCount);
 
   int get _totalComments =>
-      _stories.fold(0, (s, e) => s + e.commentCount) +
-      _novels.fold(0, (s, e) => s + e.commentCount) +
-      _videos.fold(0, (s, e) => s + e.commentCount);
+      _stories.fold<int>(0, (s, e) => s + e.commentCount) +
+      _novels.fold<int>(0, (s, e) => s + e.commentCount) +
+      _videos.fold<int>(0, (s, e) => s + e.commentCount);
 
-  int get _totalSaves => _videos.fold(0, (s, e) => s + e.saveCount);
+  int get _totalSaves => _videos.fold<int>(0, (s, e) => s + e.saveCount);
 
   @override
   void initState() {

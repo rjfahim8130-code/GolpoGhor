@@ -258,6 +258,8 @@ class AppLocalizations {
   String get userBlocked => t('userBlocked');
   String get userUnblocked => t('userUnblocked');
   String get blockedBadge => t('blockedBadge');
+  String get blockedUsers => t('blockedUsers');
+  String get noBlockedUsers => t('noBlockedUsers');
 
   // Report
   String get reportReasonCopyright => t('reportReasonCopyright');
