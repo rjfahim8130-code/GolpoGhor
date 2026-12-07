@@ -3,22 +3,67 @@
 
 import 'package:flutter/material.dart';
 
+/// Reader watermark that adapts to reader theme (light / sepia / dark).
+/// Pass [tint] from the parent based on current ReaderTheme so it stays
+/// visible on every background while remaining subtle.
 class ReaderWatermark extends StatelessWidget {
-  static const Color _brandGreen = Color(0xFF159447);
+  static const Color brandGreen = Color(0xFF159447);
 
-  const ReaderWatermark({super.key});
+  /// Tint color for logo + diagonal lines. Parent should set this from
+  /// the active reader theme (not app Theme.brightness).
+  final Color tint;
+
+  /// Logo opacity (0–1). Default tuned for readability without distraction.
+  final double logoOpacity;
+
+  /// Diagonal lines opacity.
+  final double linesOpacity;
+
+  const ReaderWatermark({
+    super.key,
+    this.tint = brandGreen,
+    this.logoOpacity = 0.10,
+    this.linesOpacity = 0.06,
+  });
+
+  /// Convenience: build tint + opacities for the three reader themes.
+  factory ReaderWatermark.forTheme({
+    required bool isLight,
+    required bool isSepia,
+    required bool isDark,
+  }) {
+    if (isDark) {
+      // Near-black bg (#18191A) → soft light gray / green-tinted light
+      return const ReaderWatermark(
+        tint: Color(0xFFB8C4BC),
+        logoOpacity: 0.12,
+        linesOpacity: 0.07,
+      );
+    }
+    if (isSepia) {
+      // Warm paper bg (#F5EEDB) → sepia-brown
+      return const ReaderWatermark(
+        tint: Color(0xFF6B5428),
+        logoOpacity: 0.11,
+        linesOpacity: 0.07,
+      );
+    }
+    // Light / white bg → brand green
+    return const ReaderWatermark(
+      tint: brandGreen,
+      logoOpacity: 0.10,
+      linesOpacity: 0.06,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tint = isDark ? const Color(0xFFE4E6EB) : _brandGreen;
-
     return IgnorePointer(
       child: Stack(
         children: [
           Positioned.fill(
             child: Opacity(
-              opacity: 0.04,
+              opacity: linesOpacity,
               child: CustomPaint(
                 painter: _WatermarkPainter(color: tint),
               ),
@@ -26,7 +71,7 @@ class ReaderWatermark extends StatelessWidget {
           ),
           Center(
             child: Opacity(
-              opacity: 0.06,
+              opacity: logoOpacity,
               child: Transform.rotate(
                 angle: -0.28,
                 child: Image.asset(
@@ -77,6 +122,7 @@ class ReaderWatermark extends StatelessWidget {
 
 class _WatermarkPainter extends CustomPainter {
   final Color color;
+
   _WatermarkPainter({required this.color});
 
   @override

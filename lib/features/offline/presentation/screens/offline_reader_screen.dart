@@ -447,7 +447,13 @@ class _OfflineReaderScreenState extends State<OfflineReaderScreen> {
               Expanded(
                 child: Stack(
                   children: [
-                    const Positioned.fill(child: ReaderWatermark()),
+                    Positioned.fill(
+                      child: ReaderWatermark.forTheme(
+                        isLight: _globalReaderTheme == ReaderTheme.light,
+                        isSepia: _globalReaderTheme == ReaderTheme.sepia,
+                        isDark: _globalReaderTheme == ReaderTheme.dark,
+                      ),
+                    ),
                     ListView(
                       controller: _scroll,
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 80),
