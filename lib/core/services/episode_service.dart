@@ -24,12 +24,33 @@ class EpisodeService {
 
   Map<String, dynamic> _mapWithAuthor(Map<String, dynamic> json) {
     final map = Map<String, dynamic>.from(json);
+
+    // Author Info Mapping
     final profiles = map['profiles'];
     if (profiles is Map) {
       map['author_name'] = profiles['full_name'];
       map['author_nickname'] = profiles['nickname'];
       map['author_avatar'] = profiles['avatar_url'];
     }
+
+    // content_blocks থেকে প্রথম image → cover_url (EpisodeCard-এ দেখানোর জন্য)
+    // DB-তে episodes.cover_url কলাম না থাকলেও ক্লায়েন্টে কভার দেখানো যায়
+    if (map['cover_url'] == null ||
+        (map['cover_url'] is String && (map['cover_url'] as String).isEmpty)) {
+      final blocks = map['content_blocks'];
+      if (blocks is List) {
+        for (final block in blocks) {
+          if (block is Map &&
+              block['type'] == 'image' &&
+              block['image_url'] != null &&
+              (block['image_url'] as String).isNotEmpty) {
+            map['cover_url'] = block['image_url'];
+            break;
+          }
+        }
+      }
+    }
+
     return map;
   }
 

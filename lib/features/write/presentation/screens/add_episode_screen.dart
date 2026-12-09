@@ -72,6 +72,7 @@ class _AddEpisodeScreenState extends State<AddEpisodeScreen> {
     });
   }
 
+  /// যেকোনো জায়গায় (শুরু/মাঝ/শেষ) ছবি যোগ — content_blocks-এ image block হিসেবে
   Future<void> _pickImage() async {
     final x = await _picker.pickImage(
       source: ImageSource.gallery,
@@ -80,7 +81,7 @@ class _AddEpisodeScreenState extends State<AddEpisodeScreen> {
     if (x == null) return;
     setState(() => _loading = true);
     try {
-      _commitBody();
+      _commitBody(); // লেখা থাকলে আগে সেভ
       final url = await _storage.uploadImage(
         file: File(x.path),
         folder: 'episodes',
@@ -182,30 +183,46 @@ class _AddEpisodeScreenState extends State<AddEpisodeScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
+
+                // যোগ করা অংশ (টেক্সট + ছবি)
                 if (_blocks.isNotEmpty) ...[
                   ...List.generate(_blocks.length, (i) {
                     final b = _blocks[i];
                     if (b.isImage) {
-                      return Card(
-                        child: ListTile(
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: SizedBox(
-                              width: 48,
-                              height: 48,
-                              child: b.imageUrl != null
-                                  ? CachedNetworkImage(
-                                      imageUrl: b.imageUrl!,
-                                      fit: BoxFit.cover,
-                                    )
-                                  : const Icon(Icons.image),
-                            ),
-                          ),
-                          title: Text(l10n.image),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () =>
-                                setState(() => _blocks.removeAt(i)),
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: Stack(
+                            alignment: Alignment.topRight,
+                            children: [
+                              CachedNetworkImage(
+                                imageUrl: b.imageUrl ?? '',
+                                width: double.infinity,
+                                height: 200,
+                                fit: BoxFit.cover,
+                                errorWidget: (_, __, ___) => Container(
+                                  height: 200,
+                                  color: Colors.grey.shade300,
+                                  child: const Icon(Icons.broken_image),
+                                ),
+                              ),
+                              Container(
+                                margin: const EdgeInsets.all(8),
+                                decoration: const BoxDecoration(
+                                  color: Colors.black54,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: IconButton(
+                                  icon: const Icon(
+                                    Icons.close,
+                                    color: Colors.white,
+                                  ),
+                                  onPressed: () =>
+                                      setState(() => _blocks.removeAt(i)),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       );
@@ -228,6 +245,7 @@ class _AddEpisodeScreenState extends State<AddEpisodeScreen> {
                   }),
                   const Divider(),
                 ],
+
                 TextField(
                   controller: _bodyCtrl,
                   maxLines: 10,
@@ -235,14 +253,35 @@ class _AddEpisodeScreenState extends State<AddEpisodeScreen> {
                   decoration: InputDecoration(
                     hintText: _hintForPreset(l10n),
                     filled: true,
-                    fillColor: isDark
-                        ? AppColors.darkSurface
-                        : Colors.grey.shade50,
+                    fillColor:
+                        isDark ? AppColors.darkSurface : Colors.grey.shade50,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                 ),
+
+                // লাল দাগের জায়গায় — স্পষ্ট "ছবি যোগ করুন" বাটন
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: _loading ? null : _pickImage,
+                  icon: _loading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(l10n.image),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    side: BorderSide(
+                      color: AppColors.primary.withValues(alpha: 0.5),
+                    ),
+                    foregroundColor: AppColors.primary,
+                  ),
+                ),
+
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
@@ -254,6 +293,7 @@ class _AddEpisodeScreenState extends State<AddEpisodeScreen> {
               ],
             ),
           ),
+          // নিচের প্রিসেট চিপ বার
           Material(
             elevation: 8,
             color: isDark ? AppColors.darkSurface : Colors.white,
@@ -269,19 +309,6 @@ class _AddEpisodeScreenState extends State<AddEpisodeScreen> {
                     _chip(l10n.blockBody, _Preset.body),
                     _chip(l10n.blockEmphasis, _Preset.emphasis),
                     _chip(l10n.blockQuote, _Preset.quote),
-                    const SizedBox(width: 4),
-                    ActionChip(
-                      avatar: _loading
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child:
-                                  CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.image_outlined, size: 18),
-                      label: Text(l10n.image),
-                      onPressed: _loading ? null : _pickImage,
-                    ),
                   ],
                 ),
               ),
