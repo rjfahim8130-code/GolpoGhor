@@ -23,6 +23,7 @@ class EpisodeModel {
   final String? authorAvatar;
   final String? novelTitle;
   final String? coverUrl;
+  final int authorFollowerCount;
 
   const EpisodeModel({
     required this.id,
@@ -43,6 +44,7 @@ class EpisodeModel {
     this.authorAvatar,
     this.novelTitle,
     this.coverUrl,
+    this.authorFollowerCount = 0,
   });
 
   factory EpisodeModel.fromJson(Map<String, dynamic> json) {
@@ -82,6 +84,10 @@ class EpisodeModel {
       authorAvatar: json['author_avatar'] as String?,
       novelTitle: json['novel_title'] as String?,
       coverUrl: json['cover_url'] as String?,
+      authorFollowerCount:
+          (json['author_follower_count'] as num?)?.toInt() ??
+              (json['follower_count'] as num?)?.toInt() ??
+              0,
     );
   }
 
@@ -103,6 +109,7 @@ class EpisodeModel {
       'author_avatar': authorAvatar,
       'novel_title': novelTitle,
       'cover_url': coverUrl,
+      'author_follower_count': authorFollowerCount,
     };
   }
 
@@ -125,6 +132,7 @@ class EpisodeModel {
     String? authorAvatar,
     String? novelTitle,
     String? coverUrl,
+    int? authorFollowerCount,
   }) {
     return EpisodeModel(
       id: id ?? this.id,
@@ -145,6 +153,7 @@ class EpisodeModel {
       authorAvatar: authorAvatar ?? this.authorAvatar,
       novelTitle: novelTitle ?? this.novelTitle,
       coverUrl: coverUrl ?? this.coverUrl,
+      authorFollowerCount: authorFollowerCount ?? this.authorFollowerCount,
     );
   }
 }

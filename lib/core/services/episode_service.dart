@@ -19,22 +19,20 @@ class EpisodeService {
 
   static const String _selectWithAuthor = '''
     *,
-    profiles:author_id (full_name, nickname, avatar_url)
+    profiles:author_id (full_name, nickname, avatar_url, follower_count)
   ''';
 
   Map<String, dynamic> _mapWithAuthor(Map<String, dynamic> json) {
     final map = Map<String, dynamic>.from(json);
-
-    // Author Info Mapping
     final profiles = map['profiles'];
     if (profiles is Map) {
       map['author_name'] = profiles['full_name'];
       map['author_nickname'] = profiles['nickname'];
       map['author_avatar'] = profiles['avatar_url'];
+      map['author_follower_count'] = profiles['follower_count'] ?? 0;
     }
 
-    // content_blocks থেকে প্রথম image → cover_url (EpisodeCard-এ দেখানোর জন্য)
-    // DB-তে episodes.cover_url কলাম না থাকলেও ক্লায়েন্টে কভার দেখানো যায়
+    // content_blocks থেকে প্রথম image → cover_url (EpisodeCard)
     if (map['cover_url'] == null ||
         (map['cover_url'] is String && (map['cover_url'] as String).isEmpty)) {
       final blocks = map['content_blocks'];

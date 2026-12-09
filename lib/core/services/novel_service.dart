@@ -21,7 +21,8 @@ class NovelService {
     profiles:author_id (
       full_name,
       nickname,
-      avatar_url
+      avatar_url,
+      follower_count
     )
   ''';
 
@@ -32,6 +33,7 @@ class NovelService {
       map['author_name'] = profiles['full_name'];
       map['author_nickname'] = profiles['nickname'];
       map['author_avatar'] = profiles['avatar_url'];
+      map['author_follower_count'] = profiles['follower_count'] ?? 0;
     }
     return map;
   }

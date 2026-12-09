@@ -1,17 +1,19 @@
-GolpoGhor — Card / Video feed UI patch
-======================================
+GolpoGhor — authorFollowerCount fix (Analyze error)
+====================================================
 
-প্রজেক্ট রুটে মিলিয়ে রিপ্লেস করুন:
+Error fixed:
+  getter 'authorFollowerCount' isn't defined for type 'EpisodeModel'
 
-1. lib/features/home/presentation/widgets/story_card.dart
-2. lib/features/home/presentation/widgets/novel_card.dart
-3. lib/features/home/presentation/widgets/episode_card.dart
-4. lib/features/video/presentation/screens/video_feed_screen.dart
+Files:
+1. lib/core/models/episode_model.dart
+   → authorFollowerCount field + fromJson / toJson / copyWith
 
-পরিবর্তন (সারাংশ):
-- লেখকের নামের পাশে ফলো আইকন
-- ফলোয়ার কাউন্ট + টাইম নামের নিচে (কমপ্যাক্ট)
-- ক্যাটাগরি ব্যাজ
-- ভিডিও ফিডে একই লেআউট প্যাটার্ন
+2. lib/core/services/episode_service.dart
+   → profiles select includes follower_count
+   → maps author_follower_count
+   → content_blocks first image → cover_url
 
-Hot Restart / rebuild করুন।
+3–5. story/novel/video services
+   → same follower_count select + map (cards show real counts)
+
+Replace into project root paths, then push / rebuild.
