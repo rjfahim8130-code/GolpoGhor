@@ -19,12 +19,7 @@ class VideoService {
   String? get _uid => _client.auth.currentUser?.id;
 
   static const String _selectWithAuthor =
-      '*, profiles:author_id (
-      full_name,
-      nickname,
-      avatar_url,
-      follower_count
-    )';
+      '*, profiles:author_id (full_name, nickname, avatar_url, follower_count)';
 
   Map<String, dynamic> _mapWithAuthor(Map<String, dynamic> json) {
     final map = Map<String, dynamic>.from(json);
@@ -115,10 +110,7 @@ class VideoService {
     return _mapList(data);
   }
 
-  Future<List<VideoModel>> getByAuthor(
-    String authorId, {
-    int limit = 50,
-  }) async {
+  Future<List<VideoModel>> getByAuthor(String authorId, {int limit = 50}) async {
     final data = await _client
         .from(SupabaseConstants.videoPosts)
         .select(_selectWithAuthor)

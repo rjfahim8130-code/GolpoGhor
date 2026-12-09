@@ -1,19 +1,11 @@
-GolpoGhor — authorFollowerCount fix (Analyze error)
-====================================================
+Fix: video_service.dart broken _selectWithAuthor string
+========================================================
 
-Error fixed:
-  getter 'authorFollowerCount' isn't defined for type 'EpisodeModel'
+Cause: single-quoted select string was split across lines without
+proper quotes → Dart treated full_name, avatar_url as identifiers.
 
-Files:
-1. lib/core/models/episode_model.dart
-   → authorFollowerCount field + fromJson / toJson / copyWith
+Replace:
+  lib/core/services/video_service.dart
 
-2. lib/core/services/episode_service.dart
-   → profiles select includes follower_count
-   → maps author_follower_count
-   → content_blocks first image → cover_url
-
-3–5. story/novel/video services
-   → same follower_count select + map (cards show real counts)
-
-Replace into project root paths, then push / rebuild.
+Correct select:
+  '*, profiles:author_id (full_name, nickname, avatar_url, follower_count)'
