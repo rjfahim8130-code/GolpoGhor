@@ -117,7 +117,7 @@ class _NovelCardState extends State<NovelCard> {
                     userId: novel.authorId,
                     imageUrl: novel.authorAvatar,
                     name: novel.authorName ?? l10n.author,
-                    radius: 26,
+                    radius: 22,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -132,6 +132,7 @@ class _NovelCardState extends State<NovelCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // ১. নাম এবং ফলো বাটন
                           Row(
                             children: [
                               Flexible(
@@ -161,35 +162,59 @@ class _NovelCardState extends State<NovelCard> {
                               ],
                             ],
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${novel.authorFollowerCount} ${l10n.followers}',
-                            style: TextStyle(fontSize: 11, color: secondary),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            TimeAgo.of(context, novel.createdAt),
-                            style: TextStyle(fontSize: 11, color: secondary),
+                          const SizedBox(height: 2), // নামের সাথে ঘেষাঘষি
+                          
+                          // ২. ফলােয়ার এবং টাইম (উপর-নিচে) + ক্যাটাগরি
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${novel.authorFollowerCount} ${l10n.followers}',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: secondary,
+                                      height: 1.0,
+                                    ),
+                                  ),
+                                  Text(
+                                    TimeAgo.of(context, novel.createdAt),
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: secondary,
+                                      height: 1.0,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const Spacer(),
+                              if (badgeText.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _brandGreen.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      badgeText,
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        color: _brandGreen,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ],
-                      ),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _brandGreen.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: _brandGreen,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

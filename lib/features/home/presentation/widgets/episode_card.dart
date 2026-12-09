@@ -89,6 +89,7 @@ class _EpisodeCardState extends State<EpisodeCard> {
 
     final badgeText =
         '${l10n.novel}: ${l10n.episodeLabel} ${episode.chapterNumber}';
+        
     final me = Supabase.instance.client.auth.currentUser?.id;
     final showFollow =
         me != null && me != episode.authorId && episode.authorId.isNotEmpty;
@@ -116,7 +117,7 @@ class _EpisodeCardState extends State<EpisodeCard> {
                     userId: episode.authorId,
                     imageUrl: episode.authorAvatar,
                     name: episode.authorName ?? l10n.author,
-                    radius: 26,
+                    radius: 22,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -131,6 +132,7 @@ class _EpisodeCardState extends State<EpisodeCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // ১. নাম এবং ফলো বাটন
                           Row(
                             children: [
                               Flexible(
@@ -160,32 +162,55 @@ class _EpisodeCardState extends State<EpisodeCard> {
                               ],
                             ],
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            TimeAgo.of(context, episode.createdAt),
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: secondary,
-                              height: 1.15,
-                            ),
+                          const SizedBox(height: 2), // নামের সাথে ঘেষাঘষি
+                          
+                          // ২. ফলােয়ার এবং টাইম (উপর-নিচে) + ক্যাটাগরি
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${episode.authorFollowerCount} ${l10n.followers}',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: secondary,
+                                      height: 1.0,
+                                    ),
+                                  ),
+                                  Text(
+                                    TimeAgo.of(context, episode.createdAt),
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: secondary,
+                                      height: 1.0,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const Spacer(),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _brandGreen.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  badgeText,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: _brandGreen,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
-                      ),
-                    ),
-                  ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: _brandGreen.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: _brandGreen,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

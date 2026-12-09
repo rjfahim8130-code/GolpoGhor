@@ -1,17 +1,17 @@
-GolpoGhor — Episode Cover + Add Image + Episode Count patch
-============================================================
+GolpoGhor — Card / Video feed UI patch
+======================================
 
-ফাইলগুলো প্রজেক্ট রুটে মিলিয়ে কপি করুন:
+প্রজেক্ট রুটে মিলিয়ে রিপ্লেস করুন:
 
-1. lib/core/services/episode_service.dart
-   → content_blocks থেকে প্রথম image → cover_url (EpisodeCard কভার)
+1. lib/features/home/presentation/widgets/story_card.dart
+2. lib/features/home/presentation/widgets/novel_card.dart
+3. lib/features/home/presentation/widgets/episode_card.dart
+4. lib/features/video/presentation/screens/video_feed_screen.dart
 
-2. lib/features/write/presentation/screens/add_episode_screen.dart
-   → লেখার জায়গায় স্পষ্ট "ছবি যোগ করুন" বাটন
-   → যেকোনো অবস্থানে image block যোগ করা যায়
-
-3. supabase/sql/06_episode_count_trigger.sql
-   → Supabase SQL Editor-এ রান করুন
-   → episode INSERT/DELETE-এ novels.episode_count অটো আপডেট
+পরিবর্তন (সারাংশ):
+- লেখকের নামের পাশে ফলো আইকন
+- ফলোয়ার কাউন্ট + টাইম নামের নিচে (কমপ্যাক্ট)
+- ক্যাটাগরি ব্যাজ
+- ভিডিও ফিডে একই লেআউট প্যাটার্ন
 
 Hot Restart / rebuild করুন।

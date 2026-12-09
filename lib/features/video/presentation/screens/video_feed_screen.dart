@@ -799,6 +799,7 @@ class _VideoFeedItemState extends ConsumerState<_VideoFeedItem> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // নাম এবং ফলো বাটন
                         Row(
                           children: [
                             Flexible(
@@ -839,21 +840,29 @@ class _VideoFeedItemState extends ConsumerState<_VideoFeedItem> {
                             ],
                           ],
                         ),
-                        Text(
-                          '${v.authorFollowerCount} ${l10n.followers}',
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 10,
-                            height: 1.15,
-                          ),
-                        ),
-                        Text(
-                          TimeAgo.of(context, v.createdAt),
-                          style: const TextStyle(
-                            color: Colors.white54,
-                            fontSize: 9.5,
-                            height: 1.15,
-                          ),
+                        const SizedBox(height: 1), // নামের সাথে ঘেষাঘষি
+
+                        // ফলোয়ার এবং টাইম (উপর-নিচে এবং ঘেষাঘষি)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${v.authorFollowerCount} ${l10n.followers}',
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 9.5,
+                                height: 1.0,
+                              ),
+                            ),
+                            Text(
+                              TimeAgo.of(context, v.createdAt),
+                              style: const TextStyle(
+                                color: Colors.white54,
+                                fontSize: 9.0,
+                                height: 1.0,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
