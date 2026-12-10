@@ -1,12 +1,13 @@
 # File: .github/workflows/web-deploy.yml
+# ─────────────────────────────────────────────────────
 
 name: Deploy Flutter Web to GitHub Pages
 
 on:
   push:
     branches:
-      - main # আপনার মেইন ব্রাঞ্চের নাম (master হলে সেটা দিন)
-  workflow_dispatch: # ম্যানুয়ালি রান করার অপশন
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -34,17 +35,33 @@ jobs:
             echo "web/ OK"
           fi
 
+      - name: Ensure base href for GitHub Pages project site
+        run: |
+          # GitHub project pages live under /REPO_NAME/
+          if [ -f web/index.html ]; then
+            sed -i 's|<base href="/">|<base href="/GolpoGhor/">|g' web/index.html
+            sed -i 's|<base href="/golpoghor/">|<base href="/GolpoGhor/">|g' web/index.html
+            grep -n 'base href' web/index.html || true
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Build Web
         run: |
           flutter build web --release \
+            --base-href /GolpoGhor/ \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
             --dart-define=R2_ACCOUNT_ID=${{ secrets.R2_ACCOUNT_ID }} \
             --dart-define=R2_PUBLIC_BASE_URL=${{ secrets.R2_PUBLIC_BASE_URL }} \
             --dart-define=R2_BUCKET=${{ secrets.R2_BUCKET }}
+
+      - name: SPA fallback for GitHub Pages (deep links)
+        run: |
+          # go_router / browser refresh on sub-routes needs 404.html → index.html
+          cp build/web/index.html build/web/404.html
+          grep -n 'base href' build/web/index.html
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3

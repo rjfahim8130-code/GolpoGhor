@@ -1,11 +1,26 @@
-Fix: video_service.dart broken _selectWithAuthor string
-========================================================
+GolpoGhor — GitHub Pages white screen fix
+=========================================
 
-Cause: single-quoted select string was split across lines without
-proper quotes → Dart treated full_name, avatar_url as identifiers.
+Problem:
+  Deployed site had <base href="/"> but lives at
+  https://rjfahim8130-code.github.io/GolpoGhor/
+  → JS/CSS load from wrong path → white screen.
 
-Replace:
-  lib/core/services/video_service.dart
+Files to copy into repo root:
 
-Correct select:
-  '*, profiles:author_id (full_name, nickname, avatar_url, follower_count)'
+1. .github/workflows/web-deploy.yml
+   - flutter build web --base-href /GolpoGhor/
+   - sed base href in web/index.html before build
+   - copies index.html → 404.html (SPA / go_router)
+
+2. web/index.html
+   - <base href="/GolpoGhor/">
+   - dark loading background (less "white flash")
+
+After push:
+  Actions → "Deploy Flutter Web to GitHub Pages" → wait green
+  Hard refresh: https://rjfahim8130-code.github.io/GolpoGhor/
+
+Also set in Supabase → Authentication → URL Configuration:
+  Site URL: https://rjfahim8130-code.github.io/GolpoGhor/
+  Redirect URLs: same + /**
