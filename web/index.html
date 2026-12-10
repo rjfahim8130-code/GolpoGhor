@@ -2,10 +2,10 @@
 <html>
 <head>
   <!--
-    GitHub Pages project site: https://rjfahim8130-code.github.io/GolpoGhor/
-    Must match repository name (case-sensitive).
+    Flutter replaces $FLUTTER_BASE_HREF when you pass --base-href.
+    GitHub Pages project site: --base-href /GolpoGhor/
   -->
-  <base href="/GolpoGhor/">
+  <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
@@ -25,7 +25,6 @@
   <link rel="manifest" href="manifest.json">
 
   <style>
-    /* Avoid pure white flash while Flutter boots */
     html, body {
       height: 100%;
       margin: 0;

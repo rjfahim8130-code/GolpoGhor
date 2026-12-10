@@ -34,13 +34,13 @@ jobs:
           else
             echo "web/ OK"
           fi
-
-      - name: Ensure base href for GitHub Pages project site
-        run: |
-          # GitHub project pages live under /REPO_NAME/
+          # Ensure Flutter placeholder exists (required for --base-href)
           if [ -f web/index.html ]; then
-            sed -i 's|<base href="/">|<base href="/GolpoGhor/">|g' web/index.html
-            sed -i 's|<base href="/golpoghor/">|<base href="/GolpoGhor/">|g' web/index.html
+            if ! grep -q '\$FLUTTER_BASE_HREF' web/index.html; then
+              echo "Injecting \$FLUTTER_BASE_HREF placeholder"
+              # Replace any hard-coded base with the Flutter placeholder
+              sed -i 's|<base href="[^"]*">|<base href="\$FLUTTER_BASE_HREF">|g' web/index.html
+            fi
             grep -n 'base href' web/index.html || true
           fi
 
@@ -49,6 +49,7 @@ jobs:
 
       - name: Build Web
         run: |
+          # Project Pages URL path: /GolpoGhor/
           flutter build web --release \
             --base-href /GolpoGhor/ \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
@@ -59,8 +60,8 @@ jobs:
 
       - name: SPA fallback for GitHub Pages (deep links)
         run: |
-          # go_router / browser refresh on sub-routes needs 404.html → index.html
           cp build/web/index.html build/web/404.html
+          echo "Built base href:"
           grep -n 'base href' build/web/index.html
 
       - name: Deploy to GitHub Pages
