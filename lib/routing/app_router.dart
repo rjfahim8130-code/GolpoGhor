@@ -47,6 +47,7 @@ import '../features/video/presentation/screens/edit_video_screen.dart';
 import '../features/video/presentation/screens/video_feed_screen.dart';
 import '../features/video/presentation/screens/video_search_screen.dart';
 import '../features/write/presentation/screens/add_episode_screen.dart';
+import '../features/write/presentation/screens/edit_episode_screen.dart';
 import '../features/write/presentation/screens/draft_list_screen.dart';
 import '../features/write/presentation/screens/write_screen.dart';
 import 'route_names.dart';
@@ -249,6 +250,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '${RouteNames.addEpisode}/:novelId',
         builder: (_, state) => AddEpisodeScreen(
           novelId: state.pathParameters['novelId']!,
+        ),
+      ),
+      GoRoute(
+        path: '${RouteNames.editEpisode}/:id',
+        builder: (_, state) => EditEpisodeScreen(
+          episodeId: state.pathParameters['id']!,
         ),
       ),
       GoRoute(

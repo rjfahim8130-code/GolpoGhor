@@ -30,6 +30,7 @@ abstract final class RouteNames {
   static const writeStory = '/write/story';
   static const writeNovel = '/write/novel';
   static const addEpisode = '/write/episode';
+  static const editEpisode = '/edit-episode';
   static const drafts = '/drafts';
 
   // ---------- Video ----------

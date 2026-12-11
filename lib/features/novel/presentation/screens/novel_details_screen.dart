@@ -46,6 +46,7 @@ class _NovelDetailsScreenState extends State<NovelDetailsScreen> {
   static const Color _borderLight = Color(0xFFE4E6EB);
   static const Color _borderDark = Color(0xFF3E4042);
   static const Color _barGreen = Color(0xFF159447);
+  static const Color _dangerColor = Color(0xFFE41E3F);
 
   final _follow = FollowService();
   bool _isFollowingAuthor = false;
@@ -410,6 +411,42 @@ class _NovelDetailsScreenState extends State<NovelDetailsScreen> {
   }
 
   @override
+
+  Future<void> _confirmDeleteEpisode(EpisodeModel e) async {
+    final l10n = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('${l10n.delete} ${l10n.episodeLabel}?'),
+        content: Text(l10n.cannotUndoLong),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.delete,
+              style: const TextStyle(color: _dangerColor),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await _episodeService.deleteEpisode(e.id);
+      if (!mounted) return;
+      await _load();
+    } catch (ex) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_translateError(context, ex))),
+      );
+    }
+  }
+
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -711,89 +748,188 @@ class _NovelDetailsScreenState extends State<NovelDetailsScreen> {
                                 ),
                               ),
                               clipBehavior: Clip.antiAlias,
-                              child: InkWell(
-                                onTap: () => context
-                                    .push('${RouteNames.episode}/${e.id}'),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Expanded(
-                                      child: cover != null
-                                          ? CachedNetworkImage(
-                                              imageUrl: cover,
-                                              fit: BoxFit.cover,
-                                              memCacheWidth: 400,
-                                              errorWidget: (_, __, ___) =>
-                                                  _epPlaceholder(
-                                                      e.chapterNumber),
-                                            )
-                                          : _epPlaceholder(e.chapterNumber),
+                              child: Stack(
+                                children: [
+                                  InkWell(
+                                    onTap: () => context.push(
+                                      '${RouteNames.episode}/${e.id}',
                                     ),
-                                    Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                          8, 8, 8, 4),
-                                      child: Text(
-                                        e.title.isNotEmpty
-                                            ? e.title
-                                            : '${l10n.episodeLabel} ${e.chapterNumber}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 13,
-                                          color: primaryText,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        Expanded(
+                                          child: cover != null
+                                              ? CachedNetworkImage(
+                                                  imageUrl: cover,
+                                                  fit: BoxFit.cover,
+                                                  memCacheWidth: 400,
+                                                  errorWidget: (_, __, ___) =>
+                                                      _epPlaceholder(
+                                                    e.chapterNumber,
+                                                  ),
+                                                )
+                                              : _epPlaceholder(
+                                                  e.chapterNumber,
+                                                ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            8,
+                                            8,
+                                            8,
+                                            4,
+                                          ),
+                                          child: Text(
+                                            e.title.isNotEmpty
+                                                ? e.title
+                                                : '${l10n.episodeLabel} ${e.chapterNumber}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 13,
+                                              color: primaryText,
+                                            ),
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            8,
+                                            0,
+                                            8,
+                                            8,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons
+                                                    .remove_red_eye_outlined,
+                                                size: 12,
+                                                color: secondary,
+                                              ),
+                                              const SizedBox(width: 2),
+                                              Text(
+                                                TimeAgo.compactOf(
+                                                  context,
+                                                  e.viewCount,
+                                                ),
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: secondary,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Icon(
+                                                Icons.favorite_border,
+                                                size: 12,
+                                                color: secondary,
+                                              ),
+                                              const SizedBox(width: 2),
+                                              Text(
+                                                TimeAgo.compactOf(
+                                                  context,
+                                                  e.reactionCount,
+                                                ),
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: secondary,
+                                                ),
+                                              ),
+                                              const Spacer(),
+                                              Text(
+                                                l10n.read,
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: _barGreen,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (_isAuthor)
+                                    Positioned(
+                                      top: 4,
+                                      right: 4,
+                                      child: Material(
+                                        color: Colors.black45,
+                                        shape: const CircleBorder(),
+                                        child: PopupMenuButton<String>(
+                                          icon: const Icon(
+                                            Icons.more_vert,
+                                            color: Colors.white,
+                                            size: 18,
+                                          ),
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(
+                                            minWidth: 32,
+                                            minHeight: 32,
+                                          ),
+                                          color: isDark
+                                              ? const Color(0xFF242526)
+                                              : Colors.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                          onSelected: (v) async {
+                                            if (v == 'edit') {
+                                              await context.push(
+                                                '${RouteNames.editEpisode}/${e.id}',
+                                              );
+                                              if (mounted) await _load();
+                                            } else if (v == 'delete') {
+                                              await _confirmDeleteEpisode(e);
+                                            }
+                                          },
+                                          itemBuilder: (_) => [
+                                            PopupMenuItem(
+                                              value: 'edit',
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.edit,
+                                                    size: 18,
+                                                    color: primaryText,
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Text(
+                                                    l10n.edit,
+                                                    style: TextStyle(
+                                                      color: primaryText,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            PopupMenuItem(
+                                              value: 'delete',
+                                              child: Row(
+                                                children: [
+                                                  const Icon(
+                                                    Icons.delete,
+                                                    size: 18,
+                                                    color: _dangerColor,
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Text(
+                                                    l10n.delete,
+                                                    style: const TextStyle(
+                                                      color: _dangerColor,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ),
-                                    Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                          8, 0, 8, 8),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.remove_red_eye_outlined,
-                                            size: 12,
-                                            color: secondary,
-                                          ),
-                                          const SizedBox(width: 2),
-                                          Text(
-                                            TimeAgo.compactOf(
-                                                context, e.viewCount),
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              color: secondary,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Icon(
-                                            Icons.favorite_border,
-                                            size: 12,
-                                            color: secondary,
-                                          ),
-                                          const SizedBox(width: 2),
-                                          Text(
-                                            TimeAgo.compactOf(
-                                                context, e.reactionCount),
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              color: secondary,
-                                            ),
-                                          ),
-                                          const Spacer(),
-                                          Text(
-                                            l10n.read,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                              color: _barGreen,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                ],
                               ),
                             );
                           },
