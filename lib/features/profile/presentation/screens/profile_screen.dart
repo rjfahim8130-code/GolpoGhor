@@ -450,441 +450,446 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       body: RefreshIndicator(
         color: _brandGreen,
         onRefresh: _load,
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  height: 130,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF242526)
-                        : const Color(0xFFF0F2F5),
-                    image: u.hasCover
-                        ? DecorationImage(
-                            image: NetworkImage(u.coverUrl!),
-                            fit: BoxFit.cover,
-                          )
-                        : null,
-                  ),
-                ),
-                Positioned(
-                  top: 90,
-                  left: 0,
-                  right: 0,
-                  child: Column(
-                    children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              color: bg,
-                              shape: BoxShape.circle,
-                            ),
-                            child: CachedAvatar(
-                              userId: u.id,
-                              imageUrl: u.avatarUrl,
-                              name: u.displayName,
-                              radius: 44,
-                              tappable: false,
-                            ),
-                          ),
-                          if (_isMe && _isAdmin)
-                            Positioned(
-                              right: 0,
-                              bottom: 0,
-                              child: Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  color: _dangerColor,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: bg, width: 2),
-                                ),
-                                child: const Icon(
-                                  Icons.shield,
-                                  size: 14,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        u.displayName,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: primaryText,
-                        ),
-                      ),
-                      if (u.hasNickname) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          '"${u.displayNickname}"',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: secondaryText,
-                            fontStyle: FontStyle.italic,
-                          ),
-                        ),
-                      ],
-                      if (_blocked) ...[
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _dangerColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: _dangerColor.withValues(alpha: 0.4),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.block,
-                                size: 12,
-                                color: _dangerColor,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                l10n.blockedBadge,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: _dangerColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (_isMe && _isAdmin) ...[
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _dangerColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: _dangerColor.withValues(alpha: 0.4),
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.shield,
-                                size: 12,
-                                color: _dangerColor,
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                'ADMIN',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: _dangerColor,
-                                  letterSpacing: 1,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (u.bio != null && u.bio!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Padding(
-                          padding:
-                              const EdgeInsets.symmetric(horizontal: 32),
-                          child: Text(
-                            u.bio!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              height: 1.4,
-                              fontSize: 14,
-                              color: primaryText,
-                            ),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: ProfileStatsCard(
-                          userId: u.id,
-                          followerCount: u.followerCount,
-                          followingCount: u.followingCount,
-                          totalViews: _totalViews,
-                          totalReactions: _totalReactions,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (!_isMe)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: 44,
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: _blocked
-                                    ? const Color(0xFF65676B)
-                                    : (_following
-                                        ? const Color(0xFF65676B)
-                                        : _brandGreen),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              onPressed: _blocked
-                                  ? _toggleBlock
-                                  : (_followBusy ? null : _toggleFollow),
-                              icon: _followBusy && !_blocked
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : Icon(
-                                      _blocked
-                                          ? Icons.block
-                                          : (_following
-                                              ? Icons.person_remove
-                                              : Icons.person_add),
-                                    ),
-                              label: Text(
-                                _blocked
-                                    ? l10n.unblock
-                                    : (_following
-                                        ? l10n.unfollow
-                                        : l10n.follow),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 1),
-              ],
-            ),
-            const SizedBox(height: 220),
-            if (u.inviteCode != null && u.inviteCode!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: _brandGreen.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _brandGreen.withValues(alpha: 0.25),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            children: [
+              // Cover + avatar (only avatar overlaps cover)
+              Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  Container(
+                    height: 130,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF242526)
+                          : const Color(0xFFF0F2F5),
+                      image: u.hasCover
+                          ? DecorationImage(
+                              image: NetworkImage(u.coverUrl!),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  Positioned(
+                    top: 90,
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: bg,
+                        shape: BoxShape.circle,
+                      ),
+                      child: CachedAvatar(
+                        userId: u.id,
+                        imageUrl: u.avatarUrl,
+                        name: u.displayName,
+                        radius: 44,
+                        tappable: false,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 50),
+
+              // Name
+              Text(
+                u.displayName,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: primaryText,
+                ),
+              ),
+              if (u.hasNickname) ...[
+                const SizedBox(height: 2),
+                Text(
+                  '"${u.displayNickname}"',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: secondaryText,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+
+              // Badges
+              if (_blocked || (_isMe && _isAdmin)) ...[
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (_blocked)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _dangerColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: _dangerColor.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              l10n.myCode,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: secondaryText,
-                              ),
+                            const Icon(
+                              Icons.block,
+                              size: 12,
+                              color: _dangerColor,
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(width: 4),
                             Text(
-                              u.inviteCode!,
+                              l10n.blockedBadge,
                               style: const TextStyle(
-                                fontSize: 18,
+                                fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: _brandGreen,
+                                color: _dangerColor,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      IconButton(
-                        onPressed: () => _copyCode(u.inviteCode!),
-                        icon: Icon(Icons.copy, color: primaryText),
-                      ),
-                      IconButton(
-                        onPressed: _shareProfile,
-                        icon: Icon(
-                          Icons.share_outlined,
-                          color: primaryText,
+                    if (_isMe && _isAdmin)
+                      Container(
+                        margin: EdgeInsets.only(left: _blocked ? 8 : 0),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _dangerColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: _dangerColor.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.shield,
+                              size: 12,
+                              color: _dangerColor,
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'ADMIN',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: _dangerColor,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                  ],
+                ),
+              ],
+
+              // Bio
+              if (u.bio != null && u.bio!.trim().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    u.bio!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      height: 1.4,
+                      fontSize: 14,
+                      color: primaryText,
+                    ),
                   ),
                 ),
-              ),
-            if (_isMe)
+              ],
+
+              const SizedBox(height: 16),
+
+              // Stats
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: ProfileQuickActions(
-                  videoOn: _videoOn,
-                  onNewStory: () => context.push(RouteNames.writeStory),
-                  onNewNovel: () => context.push(RouteNames.writeNovel),
-                  onNewVideo: _videoOn
-                      ? () => context.push(RouteNames.createVideo)
-                      : null,
-                  onEditProfile: () => context.push(RouteNames.editProfile),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ProfileStatsCard(
+                  userId: u.id,
+                  followerCount: u.followerCount,
+                  followingCount: u.followingCount,
+                  totalViews: _totalViews,
+                  totalReactions: _totalReactions,
                 ),
               ),
-            if (_isMe && _isAdmin)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Material(
-                  color: _dangerColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => context.push(RouteNames.admin),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: _dangerColor.withValues(alpha: 0.15),
-                              shape: BoxShape.circle,
+
+              const SizedBox(height: 12),
+
+              // Follow / Unfollow (others only) — directly under stats
+              if (!_isMe)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _blocked
+                            ? const Color(0xFF65676B)
+                            : (_following
+                                ? const Color(0xFF65676B)
+                                : _brandGreen),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _blocked
+                          ? _toggleBlock
+                          : (_followBusy ? null : _toggleFollow),
+                      icon: _followBusy && !_blocked
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Icon(
+                              _blocked
+                                  ? Icons.block
+                                  : (_following
+                                      ? Icons.person_remove
+                                      : Icons.person_add),
                             ),
-                            child: const Icon(
-                              Icons.admin_panel_settings,
-                              color: _dangerColor,
-                              size: 22,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.adminDashboard,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 14,
-                                    color: primaryText,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                const Text(
-                                  'Admin',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: _dangerColor,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Icon(
-                            Icons.chevron_right,
-                            color: _dangerColor,
-                          ),
-                        ],
+                      label: Text(
+                        _blocked
+                            ? l10n.unblock
+                            : (_following ? l10n.unfollow : l10n.follow),
                       ),
                     ),
                   ),
                 ),
-              ),
-            const SizedBox(height: 12),
-            Container(
-              decoration: BoxDecoration(
-                color: cardBg,
-                border: Border(
-                  top: BorderSide(color: borderColor, width: 1),
-                  bottom: BorderSide(color: borderColor, width: 1),
+
+              const SizedBox(height: 16),
+
+              // Invite / My code
+              if (u.inviteCode != null && u.inviteCode!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: _brandGreen.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: _brandGreen.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.myCode,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: secondaryText,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                u.inviteCode!,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: _brandGreen,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => _copyCode(u.inviteCode!),
+                          icon: Icon(Icons.copy, color: primaryText),
+                        ),
+                        IconButton(
+                          onPressed: _shareProfile,
+                          icon: Icon(
+                            Icons.share_outlined,
+                            color: primaryText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+              // My-only quick actions + admin
+              if (_isMe) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: ProfileQuickActions(
+                    videoOn: _videoOn,
+                    onNewStory: () =>
+                        context.push(RouteNames.writeStory),
+                    onNewNovel: () =>
+                        context.push(RouteNames.writeNovel),
+                    onNewVideo: _videoOn
+                        ? () => context.push(RouteNames.createVideo)
+                        : null,
+                    onEditProfile: () =>
+                        context.push(RouteNames.editProfile),
+                  ),
+                ),
+                if (_isAdmin)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: Material(
+                      color: _dangerColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => context.push(RouteNames.admin),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: _dangerColor.withValues(
+                                    alpha: 0.15,
+                                  ),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.admin_panel_settings,
+                                  color: _dangerColor,
+                                  size: 22,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.adminDashboard,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                        color: primaryText,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    const Text(
+                                      'Admin',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: _dangerColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right,
+                                color: _dangerColor,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+
+              const SizedBox(height: 12),
+
+              // Tabs
+              Container(
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  border: Border(
+                    top: BorderSide(color: borderColor, width: 1),
+                    bottom: BorderSide(color: borderColor, width: 1),
+                  ),
+                ),
+                child: TabBar(
+                  controller: _tab,
+                  labelColor: _brandGreen,
+                  unselectedLabelColor: secondaryText,
+                  indicatorColor: _brandGreen,
+                  tabs: [
+                    Tab(text: l10n.story),
+                    Tab(text: l10n.novel),
+                    if (_videoOn) Tab(text: l10n.video),
+                  ],
                 ),
               ),
-              child: TabBar(
-                controller: _tab,
-                labelColor: _brandGreen,
-                unselectedLabelColor: secondaryText,
-                indicatorColor: _brandGreen,
-                tabs: [
-                  Tab(text: l10n.story),
-                  Tab(text: l10n.novel),
-                  if (_videoOn) Tab(text: l10n.video),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 500,
-              child: TabBarView(
-                controller: _tab,
-                children: [
-                  ProfilePostsTab.stories(
-                    stories: _stories,
-                    onOpenStory: (s) =>
-                        context.push('${RouteNames.story}/${s.id}'),
-                    onEditStory: _isMe
-                        ? (s) => context.push(
-                              '${RouteNames.writeStory}/${s.id}',
-                            )
-                        : null,
-                    onDeleteStory:
-                        _isMe ? (s) async => _deleteStory(s) : null,
-                  ),
-                  ProfilePostsTab.novels(
-                    novels: _novels,
-                    onOpenNovel: (n) =>
-                        context.push('${RouteNames.novel}/${n.id}'),
-                    onEditNovel: _isMe
-                        ? (n) => context.push(
-                              '${RouteNames.writeNovel}/${n.id}',
-                            )
-                        : null,
-                    onDeleteNovel:
-                        _isMe ? (n) async => _deleteNovel(n) : null,
-                  ),
-                  if (_videoOn)
-                    ProfilePostsTab.videos(
-                      videos: _videos,
-                      onOpenVideo: (v) => context.push(
-                        Uri(
-                          path: RouteNames.videos,
-                          queryParameters: {'focus': v.id},
-                        ).toString(),
-                      ),
-                      onEditVideo: _isMe
-                          ? (v) => context.push(
-                                '${RouteNames.createVideo}/${v.id}',
+
+              // Tab content
+              SizedBox(
+                height: MediaQuery.of(context).size.height - 200,
+                child: TabBarView(
+                  controller: _tab,
+                  children: [
+                    ProfilePostsTab.stories(
+                      stories: _stories,
+                      onOpenStory: (s) =>
+                          context.push('${RouteNames.story}/${s.id}'),
+                      onEditStory: _isMe
+                          ? (s) => context.push(
+                                '${RouteNames.writeStory}/${s.id}',
                               )
                           : null,
-                      onDeleteVideo:
-                          _isMe ? (v) async => _deleteVideo(v) : null,
+                      onDeleteStory:
+                          _isMe ? (s) async => _deleteStory(s) : null,
                     ),
-                ],
+                    ProfilePostsTab.novels(
+                      novels: _novels,
+                      onOpenNovel: (n) =>
+                          context.push('${RouteNames.novel}/${n.id}'),
+                      onEditNovel: _isMe
+                          ? (n) => context.push(
+                                '${RouteNames.writeNovel}/${n.id}',
+                              )
+                          : null,
+                      onDeleteNovel:
+                          _isMe ? (n) async => _deleteNovel(n) : null,
+                    ),
+                    if (_videoOn)
+                      ProfilePostsTab.videos(
+                        videos: _videos,
+                        onOpenVideo: (v) => context.push(
+                          Uri(
+                            path: RouteNames.videos,
+                            queryParameters: {'focus': v.id},
+                          ).toString(),
+                        ),
+                        onEditVideo: _isMe
+                            ? (v) => context.push(
+                                  '${RouteNames.createVideo}/${v.id}',
+                                )
+                            : null,
+                        onDeleteVideo:
+                            _isMe ? (v) async => _deleteVideo(v) : null,
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
