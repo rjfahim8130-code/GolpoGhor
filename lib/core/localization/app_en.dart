@@ -441,6 +441,7 @@ class AppEn {
     // Profile
     'editProfile': 'Edit profile',
     'myCode': 'My code',
+    'profileCode': 'Profile Code',
     'youAreAdmin': 'You are a system admin',
     'avatarChangeHint': 'Changing photo will delete the old one',
     'systemLanguageHint': 'Follow phone language',

@@ -438,6 +438,7 @@ class AppBn {
     // Profile
     'editProfile': 'প্রোফাইল এডিট',
     'myCode': 'আমার কোড',
+    'profileCode': 'প্রোফাইল কোড',
     'youAreAdmin': 'আপনি সিস্টেম অ্যাডমিন',
     'avatarChangeHint': 'ছবি পরিবর্তন করলে পুরনো ছবি ডিলিট হবে',
     'systemLanguageHint': 'ফোনের ভাষা অনুযায়ী',

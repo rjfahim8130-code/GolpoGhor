@@ -361,6 +361,7 @@ class AppLocalizations {
   // Profile
   String get editProfile => t('editProfile');
   String get myCode => t('myCode');
+  String get profileCode => t('profileCode');
   String get youAreAdmin => t('youAreAdmin');
   String get avatarChangeHint => t('avatarChangeHint');
   String get systemLanguageHint => t('systemLanguageHint');

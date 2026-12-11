@@ -699,7 +699,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                l10n.myCode,
+                                l10n.profileCode,
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: secondaryText,
