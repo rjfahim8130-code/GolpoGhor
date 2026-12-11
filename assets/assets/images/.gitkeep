@@ -1,0 +1,5 @@
+File: assets/images/.gitkeep
+─────────────────────────────────────────────────────
+
+# এই ফাইলটি খালি রাখা হয় যাতে Git assets/images/ ফোল্ডার ট্র্যাক করে।
+# এখানে logo.png এবং logo_watermark.png রাখুন (মূল ZIP থেকে)।
