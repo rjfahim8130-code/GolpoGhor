@@ -1,6 +1,7 @@
 // File: lib/features/profile/presentation/screens/follow_list_screen.dart
 // ─────────────────────────────────────────────────────
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -61,10 +62,11 @@ class _FollowListScreenState extends State<FollowListScreen> {
         _users = list;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      debugPrint('FOLLOW_LIST_LOAD_FAILED: $e');
       if (!mounted) return;
       setState(() {
-        _error = context.l10n.loadFailed;
+        _error = 'loadFailed';
         _loading = false;
       });
     }
@@ -97,7 +99,7 @@ class _FollowListScreenState extends State<FollowListScreen> {
       body: _loading
           ? const LoadingView()
           : _error != null
-              ? ErrorView(message: _error!, onRetry: _load)
+              ? ErrorView(message: l10n.t(_error!), onRetry: _load)
               : _users.isEmpty
                   ? EmptyView(
                       icon: Icons.people_outline,

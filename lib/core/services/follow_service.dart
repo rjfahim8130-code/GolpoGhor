@@ -74,46 +74,60 @@ class FollowService {
   }
 
   Future<List<UserModel>> getFollowers(String userId) async {
-    final data = await _client
-        .from(SupabaseConstants.follows)
-        .select('''
+    try {
+      final data = await _client
+          .from(SupabaseConstants.follows)
+          .select('''
           follower_id,
           profiles:follower_id (*)
         ''')
-        .eq('following_id', userId)
-        .order('created_at', ascending: false);
+          .eq('following_id', userId)
+          .order('created_at', ascending: false);
 
-    final list = <UserModel>[];
-    for (final row in data as List) {
-      final p = (row as Map)['profiles'];
-      if (p is Map) {
-        try {
-          list.add(UserModel.fromJson(Map<String, dynamic>.from(p)));
-        } catch (_) {}
+      final list = <UserModel>[];
+      for (final row in data as List) {
+        final p = (row as Map)['profiles'];
+        if (p is Map) {
+          try {
+            list.add(UserModel.fromJson(Map<String, dynamic>.from(p)));
+          } catch (e) {
+            debugPrint('FOLLOWER_MAP_FAILED: $e');
+          }
+        }
       }
+      return list;
+    } catch (e) {
+      debugPrint('FOLLOWERS_LOAD_FAILED: $e');
+      return [];
     }
-    return list;
   }
 
   Future<List<UserModel>> getFollowing(String userId) async {
-    final data = await _client
-        .from(SupabaseConstants.follows)
-        .select('''
+    try {
+      final data = await _client
+          .from(SupabaseConstants.follows)
+          .select('''
           following_id,
           profiles:following_id (*)
         ''')
-        .eq('follower_id', userId)
-        .order('created_at', ascending: false);
+          .eq('follower_id', userId)
+          .order('created_at', ascending: false);
 
-    final list = <UserModel>[];
-    for (final row in data as List) {
-      final p = (row as Map)['profiles'];
-      if (p is Map) {
-        try {
-          list.add(UserModel.fromJson(Map<String, dynamic>.from(p)));
-        } catch (_) {}
+      final list = <UserModel>[];
+      for (final row in data as List) {
+        final p = (row as Map)['profiles'];
+        if (p is Map) {
+          try {
+            list.add(UserModel.fromJson(Map<String, dynamic>.from(p)));
+          } catch (e) {
+            debugPrint('FOLLOWING_MAP_FAILED: $e');
+          }
+        }
       }
+      return list;
+    } catch (e) {
+      debugPrint('FOLLOWING_LOAD_FAILED: $e');
+      return [];
     }
-    return list;
   }
 }
