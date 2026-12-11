@@ -1,17 +1,18 @@
-White-screen / Build fix for GitHub Pages
-=========================================
+Web offline-screen fix
+======================
 
-Error was:
-  Couldn't find the placeholder for base href.
-  Please add <base href="$FLUTTER_BASE_HREF"> to web/index.html
+Cause:
+  NetworkCheck used dart:io InternetAddress.lookup — fails on Flutter Web
+  → isOnline=false → Splash navigates to /offline every time.
 
-Correct approach:
-  web/index.html  →  <base href="$FLUTTER_BASE_HREF">
-  build command   →  flutter build web --base-href /GolpoGhor/
+Fix:
+1. lib/core/utils/network_check.dart
+   - web: HTTP probe, default online if probe fails
+   - mobile: DNS + HTTP fallback
+2. network_check_io.dart / network_check_stub.dart
+   - conditional dart:io for native only
+3. splash_screen.dart
+   - never force RouteNames.offline when kIsWeb
 
-Files:
-  .github/workflows/web-deploy.yml
-  web/index.html
-
-Push to main → wait for Actions green → open:
+After push + web deploy, open:
   https://rjfahim8130-code.github.io/GolpoGhor/

@@ -1,6 +1,7 @@
 // File: lib/features/auth/presentation/screens/splash_screen.dart
 // ─────────────────────────────────────────────────────
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -65,7 +66,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       }
       if (!mounted) return;
 
-      if (!online) {
+      // Web: never trap users on Offline screen (DNS/io checks are unreliable
+      // in browsers and first paint can race the network probe).
+      if (!online && !kIsWeb) {
         context.go(RouteNames.offline);
         return;
       }
