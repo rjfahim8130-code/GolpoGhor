@@ -15,6 +15,7 @@ import '../../../../core/services/bookmark_service.dart';
 import '../../../../core/services/episode_service.dart';
 import '../../../../core/services/follow_service.dart';
 import '../../../../core/services/novel_service.dart';
+import '../../../../core/models/offline_novel_model.dart';
 import '../../../../core/services/offline_service.dart';
 import '../../../../core/services/reaction_service.dart';
 import '../../../../core/services/reading_history_service.dart';
@@ -323,17 +324,28 @@ class _ReaderScreenState extends State<ReaderScreen> {
       } else {
         final ep = _episode;
         if (ep != null) {
-          await _offlineService.saveEpisode(
-            episodeId: ep.id,
-            novelTitle: _novelTitle ?? '',
-            episodeTitle: ep.title.isNotEmpty
-                ? ep.title
-                : '${l10n.episodeLabel} ${ep.chapterNumber}',
-            chapterNumber: ep.chapterNumber,
-            contentBlocks: ep.contentBlocks,
-            authorName: _authorName ?? _story?.authorName,
-            publicCode: ep.publicCode,
-          );
+          final novel = await _novelService.getById(ep.novelId);
+          if (novel != null) {
+            await _offlineService.saveNovelWithEpisodes(
+              novelId: novel.id,
+              title: novel.title,
+              description: novel.description,
+              authorName: novel.authorName,
+              coverUrl: novel.coverUrl,
+              publicCode: novel.publicCode,
+              newEpisodes: [
+                OfflineEpisodeModel(
+                  id: ep.id,
+                  chapterNumber: ep.chapterNumber,
+                  title: ep.title.isNotEmpty
+                      ? ep.title
+                      : '${l10n.episodeLabel} ${ep.chapterNumber}',
+                  contentBlocks: ep.contentBlocks,
+                  publicCode: ep.publicCode,
+                ),
+              ],
+            );
+          }
         }
       }
       if (!mounted) return;
@@ -353,7 +365,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
-  Future<void> _pickReaction() async {
+() async {
     final type = await ReactionPicker.show(context, current: _myReaction);
     if (type == null) return;
     try {

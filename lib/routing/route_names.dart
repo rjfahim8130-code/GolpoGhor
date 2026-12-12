@@ -64,6 +64,7 @@ abstract final class RouteNames {
   // ---------- Offline ----------
   static const offline = '/offline';
   static const offlineReader = '/offline-reader';
+  static const offlineNovelDetails = '/offline-novel';
 
   // ---------- Settings ----------
   static const settings = '/settings';

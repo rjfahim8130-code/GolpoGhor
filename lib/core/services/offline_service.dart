@@ -8,228 +8,328 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/content_block_model.dart';
+import '../models/offline_novel_model.dart';
 import '../models/story_model.dart';
 
-class OfflineItem {
+class OfflineStoryModel {
   final String id;
-  final String kind; // story | episode
   final String title;
-  final String? subtitle;
+  final String? description;
   final String? authorName;
   final String? publicCode;
-  final String? novelId;
-  final int? chapterNumber;
+  final String? coverUrl;
   final List<ContentBlockModel> contentBlocks;
   final DateTime savedAt;
 
-  const OfflineItem({
+  OfflineStoryModel({
     required this.id,
-    required this.kind,
     required this.title,
-    this.subtitle,
+    this.description,
     this.authorName,
     this.publicCode,
-    this.novelId,
-    this.chapterNumber,
-    required this.contentBlocks,
+    this.coverUrl,
+    this.contentBlocks = const [],
     required this.savedAt,
   });
 
-  factory OfflineItem.fromJson(Map<String, dynamic> json) {
+  StoryModel toStoryModel() {
+    return StoryModel(
+      id: id,
+      authorId: '',
+      title: title,
+      description: description ?? '',
+      authorName: authorName,
+      publicCode: publicCode,
+      coverUrl: coverUrl,
+      contentBlocks: contentBlocks,
+      createdAt: savedAt,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'description': description,
+        'author_name': authorName,
+        'public_code': publicCode,
+        'cover_url': coverUrl,
+        'content_blocks': contentBlocks.map((e) => e.toJson()).toList(),
+        'saved_at': savedAt.toIso8601String(),
+      };
+
+  factory OfflineStoryModel.fromJson(Map<String, dynamic> json) {
     final blocks = <ContentBlockModel>[];
     final raw = json['content_blocks'];
     if (raw is List) {
       for (final item in raw) {
-        if (item is Map<String, dynamic>) {
-          blocks.add(ContentBlockModel.fromJson(item));
-        } else if (item is Map) {
+        if (item is Map) {
           blocks.add(
             ContentBlockModel.fromJson(Map<String, dynamic>.from(item)),
           );
         }
       }
     }
-    return OfflineItem(
+    return OfflineStoryModel(
       id: json['id'] as String? ?? '',
-      kind: json['kind'] as String? ?? 'story',
       title: json['title'] as String? ?? '',
-      subtitle: json['subtitle'] as String?,
+      description: json['description'] as String?,
       authorName: json['author_name'] as String?,
       publicCode: json['public_code'] as String?,
-      novelId: json['novel_id'] as String?,
-      chapterNumber: (json['chapter_number'] as num?)?.toInt(),
+      coverUrl: json['cover_url'] as String?,
       contentBlocks: blocks,
       savedAt: DateTime.tryParse(json['saved_at']?.toString() ?? '') ??
           DateTime.now(),
     );
   }
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'kind': kind,
-        'title': title,
-        'subtitle': subtitle,
-        'author_name': authorName,
-        'public_code': publicCode,
-        'novel_id': novelId,
-        'chapter_number': chapterNumber,
-        'content_blocks': contentBlocks.map((e) => e.toJson()).toList(),
-        'saved_at': savedAt.toIso8601String(),
-      };
-
-  StoryModel toStoryModel() {
-    return StoryModel(
-      id: id.startsWith('ep_') ? id.substring(3) : id,
-      authorId: '',
-      title: title,
-      description: subtitle ?? '',
-      contentBlocks: contentBlocks,
-      publicCode: publicCode,
-      isPublished: true,
-      isDraft: false,
-      createdAt: savedAt,
-      updatedAt: savedAt,
-      authorName: authorName,
-    );
-  }
 }
 
 class OfflineService {
-  static const _indexKey = 'offline_item_ids';
-  static const int _maxStorageMb = 500;
+  static const _storiesIndexKey = 'offline_stories_v2';
+  static const _novelsIndexKey = 'offline_novels_v2';
 
   Future<Directory> _dir() async {
     final root = await getApplicationDocumentsDirectory();
-    final d = Directory('${root.path}/offline_content');
+    final d = Directory('${root.path}/offline_content_v2');
     if (!await d.exists()) await d.create(recursive: true);
     return d;
   }
 
-  Future<File> _file(String id) async {
-    final d = await _dir();
-    final safe = id.replaceAll(RegExp(r'[^a-zA-Z0-9_\-]'), '_');
-    return File('${d.path}/$safe.json');
-  }
-
-  Future<List<String>> _ids() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getStringList(_indexKey) ?? [];
-  }
-
-  Future<void> _setIds(List<String> ids) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_indexKey, ids);
-  }
-
-  Future<int> getCurrentStorageUsed() async {
-    final dir = await _dir();
-    int total = 0;
-    if (!await dir.exists()) return 0;
-    await for (final file in dir.list()) {
-      if (file is File) {
-        total += await file.length();
-      }
-    }
-    return total;
-  }
-
-  Future<bool> isDownloaded(String id) async {
-    final ids = await _ids();
-    return ids.contains(id);
-  }
-
-  Future<void> _write(OfflineItem item) async {
-    final currentBytes = await getCurrentStorageUsed();
-    if (currentBytes > (_maxStorageMb * 1024 * 1024)) {
-      throw Exception('storageFull');
-    }
-
-    final f = await _file(item.id);
-    await f.writeAsString(jsonEncode(item.toJson()));
-
-    final ids = await _ids();
-    if (!ids.contains(item.id)) {
-      ids.insert(0, item.id);
-      await _setIds(ids);
-    }
-  }
+  // ================= STORIES =================
 
   Future<void> saveStory(StoryModel story) async {
-    final item = OfflineItem(
+    final item = OfflineStoryModel(
       id: story.id,
-      kind: 'story',
       title: story.title,
-      subtitle: story.description.isNotEmpty ? story.description : null,
+      description: story.description.isNotEmpty ? story.description : null,
       authorName: story.authorName,
       publicCode: story.publicCode,
+      coverUrl: story.coverUrl,
       contentBlocks: story.contentBlocks,
       savedAt: DateTime.now(),
     );
-    await _write(item);
+
+    final d = await _dir();
+    final f = File('${d.path}/story_${story.id}.json');
+    await f.writeAsString(jsonEncode(item.toJson()));
+
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList(_storiesIndexKey) ?? [];
+    if (!ids.contains(story.id)) {
+      ids.insert(0, story.id);
+      await prefs.setStringList(_storiesIndexKey, ids);
+    }
   }
 
-  Future<void> saveEpisode({
-    required String episodeId,
-    required String novelTitle,
-    required String episodeTitle,
-    required int chapterNumber,
-    required List<ContentBlockModel> contentBlocks,
-    String? authorName,
-    String? publicCode,
-    String? novelId,
-  }) async {
-    final item = OfflineItem(
-      id: 'ep_$episodeId',
-      kind: 'episode',
-      title: episodeTitle,
-      subtitle: novelTitle,
-      authorName: authorName,
-      publicCode: publicCode,
-      novelId: novelId,
-      chapterNumber: chapterNumber,
-      contentBlocks: contentBlocks,
-      savedAt: DateTime.now(),
-    );
-    await _write(item);
+  Future<List<OfflineStoryModel>> getOfflineStories() async {
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList(_storiesIndexKey) ?? [];
+    final d = await _dir();
+    final list = <OfflineStoryModel>[];
+
+    for (final id in ids) {
+      final f = File('${d.path}/story_$id.json');
+      if (await f.exists()) {
+        try {
+          list.add(
+            OfflineStoryModel.fromJson(
+              jsonDecode(await f.readAsString()) as Map<String, dynamic>,
+            ),
+          );
+        } catch (_) {}
+      }
+    }
+    return list;
   }
 
-  Future<OfflineItem?> get(String id) async {
-    final f = await _file(id);
+  Future<OfflineStoryModel?> getOfflineStory(String id) async {
+    final d = await _dir();
+    final f = File('${d.path}/story_$id.json');
     if (!await f.exists()) return null;
     try {
-      final map = jsonDecode(await f.readAsString());
-      if (map is Map<String, dynamic>) return OfflineItem.fromJson(map);
-      if (map is Map) {
-        return OfflineItem.fromJson(Map<String, dynamic>.from(map));
-      }
-    } catch (_) {}
-    return null;
+      return OfflineStoryModel.fromJson(
+        jsonDecode(await f.readAsString()) as Map<String, dynamic>,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
-  Future<List<OfflineItem>> listAll() async {
-    final ids = await _ids();
-    final out = <OfflineItem>[];
-    for (final id in ids) {
-      final item = await get(id);
-      if (item != null) out.add(item);
+  // ================= NOVELS (SMART UPDATE) =================
+
+  Future<void> saveNovelWithEpisodes({
+    required String novelId,
+    required String title,
+    required String description,
+    String? authorName,
+    String? coverUrl,
+    String? publicCode,
+    List<OfflineEpisodeModel> newEpisodes = const [],
+  }) async {
+    final d = await _dir();
+    final f = File('${d.path}/novel_$novelId.json');
+
+    OfflineNovelModel? existing;
+    if (await f.exists()) {
+      try {
+        existing = OfflineNovelModel.fromJson(
+          jsonDecode(await f.readAsString()) as Map<String, dynamic>,
+        );
+      } catch (_) {}
     }
-    return out;
+
+    final episodes = List<OfflineEpisodeModel>.from(existing?.episodes ?? []);
+    for (final newEp in newEpisodes) {
+      episodes.removeWhere((e) => e.id == newEp.id);
+      episodes.add(newEp);
+    }
+    episodes.sort((a, b) => a.chapterNumber.compareTo(b.chapterNumber));
+
+    final item = OfflineNovelModel(
+      id: novelId,
+      title: title,
+      description: description,
+      authorName: authorName ?? existing?.authorName,
+      coverUrl: coverUrl ?? existing?.coverUrl,
+      publicCode: publicCode ?? existing?.publicCode,
+      episodes: episodes,
+    );
+
+    await f.writeAsString(jsonEncode(item.toJson()));
+
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList(_novelsIndexKey) ?? [];
+    if (!ids.contains(novelId)) {
+      ids.insert(0, novelId);
+      await prefs.setStringList(_novelsIndexKey, ids);
+    }
+  }
+
+  Future<List<OfflineNovelModel>> getOfflineNovels() async {
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList(_novelsIndexKey) ?? [];
+    final d = await _dir();
+    final list = <OfflineNovelModel>[];
+
+    for (final id in ids) {
+      final f = File('${d.path}/novel_$id.json');
+      if (await f.exists()) {
+        try {
+          list.add(
+            OfflineNovelModel.fromJson(
+              jsonDecode(await f.readAsString()) as Map<String, dynamic>,
+            ),
+          );
+        } catch (_) {}
+      }
+    }
+    return list;
+  }
+
+  Future<OfflineNovelModel?> getOfflineNovel(String id) async {
+    final d = await _dir();
+    final f = File('${d.path}/novel_$id.json');
+    if (!await f.exists()) return null;
+    try {
+      return OfflineNovelModel.fromJson(
+        jsonDecode(await f.readAsString()) as Map<String, dynamic>,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> isNovelDownloaded(String novelId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList(_novelsIndexKey) ?? [];
+    return ids.contains(novelId);
+  }
+
+  Future<bool> isEpisodeDownloaded(String novelId, String episodeId) async {
+    final novel = await getOfflineNovel(novelId);
+    if (novel == null) return false;
+    return novel.episodes.any((e) => e.id == episodeId);
+  }
+
+  /// Compatibility for reader: story id or ep_<id>
+  Future<bool> isDownloaded(String id) async {
+    if (id.startsWith('ep_')) {
+      final episodeId = id.substring(3);
+      final novels = await getOfflineNovels();
+      return novels.any((n) => n.episodes.any((e) => e.id == episodeId));
+    }
+    final story = await getOfflineStory(id);
+    return story != null;
+  }
+
+  Future<void> removeNovel(String novelId) async {
+    final d = await _dir();
+    final f = File('${d.path}/novel_$novelId.json');
+    if (await f.exists()) await f.delete();
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList(_novelsIndexKey) ?? [];
+    ids.remove(novelId);
+    await prefs.setStringList(_novelsIndexKey, ids);
+  }
+
+  Future<void> removeStory(String storyId) async {
+    final d = await _dir();
+    final f = File('${d.path}/story_$storyId.json');
+    if (await f.exists()) await f.delete();
+    final prefs = await SharedPreferences.getInstance();
+    final ids = prefs.getStringList(_storiesIndexKey) ?? [];
+    ids.remove(storyId);
+    await prefs.setStringList(_storiesIndexKey, ids);
   }
 
   Future<void> remove(String id) async {
-    final f = await _file(id);
-    if (await f.exists()) await f.delete();
-    final ids = await _ids();
-    ids.remove(id);
-    await _setIds(ids);
+    if (id.startsWith('ep_')) {
+      // remove episode from all novels that contain it
+      final episodeId = id.substring(3);
+      final novels = await getOfflineNovels();
+      for (final n in novels) {
+        if (n.episodes.any((e) => e.id == episodeId)) {
+          final remaining =
+              n.episodes.where((e) => e.id != episodeId).toList();
+          if (remaining.isEmpty) {
+            await removeNovel(n.id);
+          } else {
+            await saveNovelWithEpisodes(
+              novelId: n.id,
+              title: n.title,
+              description: n.description,
+              authorName: n.authorName,
+              coverUrl: n.coverUrl,
+              publicCode: n.publicCode,
+              newEpisodes: remaining,
+            );
+            // overwrite with only remaining - clear first by writing directly
+            final d = await _dir();
+            final f = File('${d.path}/novel_${n.id}.json');
+            final item = OfflineNovelModel(
+              id: n.id,
+              title: n.title,
+              description: n.description,
+              authorName: n.authorName,
+              coverUrl: n.coverUrl,
+              publicCode: n.publicCode,
+              episodes: remaining,
+            );
+            await f.writeAsString(jsonEncode(item.toJson()));
+          }
+        }
+      }
+      return;
+    }
+    await removeStory(id);
   }
 
   Future<void> clearAll() async {
-    final ids = await _ids();
-    for (final id in ids) {
-      final f = await _file(id);
-      if (await f.exists()) await f.delete();
+    final d = await _dir();
+    if (await d.exists()) {
+      await d.delete(recursive: true);
     }
-    await _setIds([]);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_storiesIndexKey);
+    await prefs.remove(_novelsIndexKey);
   }
 }

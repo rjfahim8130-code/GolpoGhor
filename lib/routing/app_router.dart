@@ -28,6 +28,7 @@ import '../features/legal/presentation/screens/legal_screen.dart';
 import '../features/notification/presentation/screens/notification_screen.dart';
 import '../features/novel/presentation/screens/novel_details_screen.dart';
 import '../features/offline/presentation/screens/offline_downloads_screen.dart';
+import '../features/offline/presentation/screens/offline_novel_details_screen.dart';
 import '../features/offline/presentation/screens/offline_reader_screen.dart';
 import '../features/profile/presentation/screens/blocked_users_screen.dart';
 import '../features/profile/presentation/screens/delete_account_screen.dart';
@@ -330,6 +331,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '${RouteNames.offlineReader}/:id',
         builder: (_, state) => OfflineReaderScreen(
           itemId: state.pathParameters['id']!,
+          novelId: state.uri.queryParameters['novelId'],
+        ),
+      ),
+      GoRoute(
+        path: '${RouteNames.offlineNovelDetails}/:id',
+        builder: (_, state) => OfflineNovelDetailsScreen(
+          novelId: state.pathParameters['id']!,
         ),
       ),
 

@@ -2,37 +2,30 @@
 // ─────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/providers/network_provider.dart';
-import '../../../../core/services/auth_service.dart';
+import '../../../../core/models/novel_model.dart';
+import '../../../../core/models/offline_novel_model.dart';
 import '../../../../core/services/offline_service.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../routing/route_names.dart';
+import '../../../home/presentation/widgets/novel_card.dart';
+import '../../../home/presentation/widgets/story_card.dart';
 
-class OfflineDownloadsScreen extends ConsumerStatefulWidget {
+class OfflineDownloadsScreen extends StatefulWidget {
   const OfflineDownloadsScreen({super.key});
 
   @override
-  ConsumerState<OfflineDownloadsScreen> createState() =>
-      _OfflineDownloadsScreenState();
+  State<OfflineDownloadsScreen> createState() => _OfflineDownloadsScreenState();
 }
 
-class _OfflineDownloadsScreenState
-    extends ConsumerState<OfflineDownloadsScreen> {
-  static const Color _bgLight = Color(0xFFFFFFFF);
-  static const Color _bgDark = Color(0xFF18191A);
-  static const Color _borderLight = Color(0xFFE4E6EB);
-  static const Color _borderDark = Color(0xFF3E4042);
-  static const Color _brandGreen = Color(0xFF159447);
-  static const Color _dangerColor = Color(0xFFE41E3F);
-
+class _OfflineDownloadsScreenState extends State<OfflineDownloadsScreen> {
   final _service = OfflineService();
-  List<OfflineItem> _items = [];
   bool _loading = true;
+  List<OfflineStoryModel> _stories = [];
+  List<OfflineNovelModel> _novels = [];
 
   @override
   void initState() {
@@ -42,66 +35,22 @@ class _OfflineDownloadsScreenState
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final list = await _service.listAll();
+    final s = await _service.getOfflineStories();
+    final n = await _service.getOfflineNovels();
     if (!mounted) return;
     setState(() {
-      _items = list;
+      _stories = s;
+      _novels = n;
       _loading = false;
     });
-  }
-
-  Future<void> _delete(OfflineItem item) async {
-    final l10n = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.delete),
-        content: Text('"${item.title}" ${l10n.removeFromOffline}'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              l10n.delete,
-              style: const TextStyle(color: _dangerColor),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await _service.remove(item.id);
-    await _load();
-  }
-
-  Future<void> _tryOnline() async {
-    final l10n = context.l10n;
-    final online = await ref.read(networkStatusProvider.notifier).check();
-    if (!mounted) return;
-    if (online) {
-      final auth = AuthService();
-      context.go(auth.isLoggedIn ? RouteNames.home : RouteNames.welcome);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.stillOffline)),
-      );
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? _bgDark : _bgLight;
-    final borderColor = isDark ? _borderDark : _borderLight;
-    final primaryText =
-        isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
-    final secondary =
-        isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
-    final online = ref.watch(networkStatusProvider);
+    final bg = isDark ? const Color(0xFF18191A) : const Color(0xFFFFFFFF);
+    final primaryText = isDark ? Colors.white : Colors.black;
 
     return Scaffold(
       backgroundColor: bg,
@@ -109,28 +58,17 @@ class _OfflineDownloadsScreenState
         backgroundColor: bg,
         foregroundColor: primaryText,
         elevation: 0,
-        scrolledUnderElevation: 0,
         title: Text(l10n.offline),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
-        ),
         actions: [
-          IconButton(
-            icon: Icon(online ? Icons.wifi : Icons.wifi_off),
-            tooltip: online ? l10n.goOnline : l10n.noInternet,
-            color: online ? _brandGreen : primaryText,
-            onPressed: _tryOnline,
-          ),
-          if (_items.isNotEmpty)
+          if (_stories.isNotEmpty || _novels.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.delete_sweep_outlined),
-              tooltip: l10n.clearAll,
               onPressed: () async {
                 final ok = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: Text(l10n.clearAll),
+                    title: Text(l10n.delete),
+                    content: Text(l10n.cannotUndoLong),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, false),
@@ -138,10 +76,7 @@ class _OfflineDownloadsScreenState
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, true),
-                        child: Text(
-                          l10n.delete,
-                          style: const TextStyle(color: _dangerColor),
-                        ),
+                        child: Text(l10n.delete),
                       ),
                     ],
                   ),
@@ -156,101 +91,78 @@ class _OfflineDownloadsScreenState
       ),
       body: _loading
           ? const LoadingView()
-          : Column(
-              children: [
-                if (!online)
-                  Container(
-                    width: double.infinity,
-                    color: isDark
-                        ? const Color(0xFF242526)
-                        : const Color(0xFFF0F2F5),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.wifi_off, size: 16, color: secondary),
-                        const SizedBox(width: 8),
-                        Expanded(
+          : (_stories.isEmpty && _novels.isEmpty)
+              ? EmptyView(
+                  icon: Icons.download_done_outlined,
+                  title: l10n.noDownloads,
+                  subtitle: l10n.noDownloadsHint,
+                )
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    children: [
+                      if (_stories.isNotEmpty) ...[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
                           child: Text(
-                            l10n.offlineBanner,
+                            l10n.story,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
                               color: primaryText,
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                Expanded(
-                  child: _items.isEmpty
-                      ? EmptyView(
-                          icon: Icons.download_done_outlined,
-                          title: l10n.noDownloads,
-                          subtitle: l10n.noDownloadsHint,
-                        )
-                      : RefreshIndicator(
-                          color: _brandGreen,
-                          onRefresh: _load,
-                          child: ListView.separated(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            itemCount: _items.length,
-                            separatorBuilder: (_, __) =>
-                                Divider(height: 1, color: borderColor),
-                            itemBuilder: (_, i) {
-                              final item = _items[i];
-                              return ListTile(
-                                leading: CircleAvatar(
-                                  backgroundColor:
-                                      _brandGreen.withValues(alpha: 0.12),
-                                  child: Icon(
-                                    item.kind == 'episode'
-                                        ? Icons.menu_book_outlined
-                                        : Icons.article_outlined,
-                                    color: _brandGreen,
-                                  ),
-                                ),
-                                title: Text(
-                                  item.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: primaryText),
-                                ),
-                                subtitle: Text(
-                                  [
-                                    if (item.subtitle != null) item.subtitle!,
-                                    if (item.authorName != null)
-                                      item.authorName!,
-                                    _fmt(item.savedAt),
-                                  ].join(' · '),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: secondary,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                trailing: IconButton(
-                                  icon: Icon(
-                                    Icons.delete_outline,
-                                    color: secondary,
-                                  ),
-                                  onPressed: () => _delete(item),
-                                ),
-                                onTap: () => context.push(
-                                  '${RouteNames.offlineReader}/${item.id}',
-                                ),
-                              );
-                            },
+                        ..._stories.map(
+                          (s) => StoryCard(
+                            story: s.toStoryModel(),
+                            onTap: () => context.push(
+                              '${RouteNames.offlineReader}/${s.id}',
+                            ),
                           ),
                         ),
+                      ],
+                      if (_novels.isNotEmpty) ...[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          child: Text(
+                            l10n.novel,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: primaryText,
+                            ),
+                          ),
+                        ),
+                        ..._novels.map(
+                          (n) => NovelCard(
+                            novel: NovelModel(
+                              id: n.id,
+                              authorId: '',
+                              title: n.title,
+                              description: n.description,
+                              authorName: n.authorName,
+                              coverUrl: n.coverUrl,
+                              publicCode: n.publicCode,
+                              episodeCount: n.episodes.length,
+                              createdAt: DateTime.now(),
+                            ),
+                            onTap: () => context.push(
+                              '${RouteNames.offlineNovelDetails}/${n.id}',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-              ],
-            ),
     );
   }
-
-  String _fmt(DateTime d) => '${d.day}/${d.month}/${d.year}';
 }

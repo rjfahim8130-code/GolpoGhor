@@ -17,6 +17,7 @@ import '../../../../core/services/bookmark_service.dart';
 import '../../../../core/services/episode_service.dart';
 import '../../../../core/services/follow_service.dart';
 import '../../../../core/services/novel_service.dart';
+import '../../../../core/models/offline_novel_model.dart';
 import '../../../../core/services/offline_service.dart';
 import '../../../../core/utils/time_ago.dart';
 import '../../../../core/widgets/cached_avatar.dart';
@@ -197,19 +198,30 @@ class _NovelDetailsScreenState extends State<NovelDetailsScreen> {
     }
     setState(() => _downloadingAll = true);
     try {
-      for (final e in _episodes) {
-        await _offlineService.saveEpisode(
-          episodeId: e.id,
-          novelTitle: n.title,
-          episodeTitle: e.title.isNotEmpty
-              ? e.title
-              : '${l10n.episodeLabel} ${e.chapterNumber}',
-          chapterNumber: e.chapterNumber,
-          contentBlocks: e.contentBlocks,
-          authorName: n.authorName,
-          publicCode: e.publicCode,
-        );
-      }
+      final offlineEps = _episodes
+          .map(
+            (e) => OfflineEpisodeModel(
+              id: e.id,
+              chapterNumber: e.chapterNumber,
+              title: e.title.isNotEmpty
+                  ? e.title
+                  : '${l10n.episodeLabel} ${e.chapterNumber}',
+              contentBlocks: e.contentBlocks,
+              publicCode: e.publicCode,
+            ),
+          )
+          .toList();
+
+      await _offlineService.saveNovelWithEpisodes(
+        novelId: n.id,
+        title: n.title,
+        description: n.description,
+        authorName: n.authorName,
+        coverUrl: n.coverUrl,
+        publicCode: n.publicCode,
+        newEpisodes: offlineEps,
+      );
+
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
