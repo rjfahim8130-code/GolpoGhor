@@ -173,18 +173,54 @@ class _ReaderScreenState extends State<ReaderScreen> {
       setState(() => _loading = false);
       _recordHistory();
     } catch (_) {
-      final offlineKey = _isStory ? widget.id : 'ep_${widget.id}';
-      final offline = await _offlineService.get(offlineKey);
-      if (offline != null) {
-        if (!mounted) return;
-        setState(() {
-          _story = offline.toStoryModel();
-          _downloaded = true;
-          _loading = false;
-          _error = null;
-        });
-        return;
-      }
+      // Fallback: try offline cache (v2 smart offline)
+      try {
+        if (_isStory) {
+          final offline = await _offlineService.getOfflineStory(widget.id);
+          if (offline != null) {
+            if (!mounted) return;
+            setState(() {
+              _story = offline.toStoryModel();
+              _downloaded = true;
+              _loading = false;
+              _error = null;
+            });
+            return;
+          }
+        } else {
+          // Search offline novels for this episode
+          final novels = await _offlineService.getOfflineNovels();
+          for (final n in novels) {
+            for (final e in n.episodes) {
+              if (e.id == widget.id) {
+                if (!mounted) return;
+                setState(() {
+                  _episode = EpisodeModel(
+                    id: e.id,
+                    novelId: n.id,
+                    authorId: '',
+                    chapterNumber: e.chapterNumber,
+                    title: e.title,
+                    contentBlocks: e.contentBlocks,
+                    publicCode: e.publicCode,
+                    isPublished: true,
+                    viewCount: 0,
+                    reactionCount: 0,
+                    commentCount: 0,
+                    createdAt: DateTime.now(),
+                  );
+                  _novelTitle = n.title;
+                  _authorName = n.authorName;
+                  _downloaded = true;
+                  _loading = false;
+                  _error = null;
+                });
+                return;
+              }
+            }
+          }
+        }
+      } catch (_) {}
       if (!mounted) return;
       setState(() {
         _error = 'loadFailed';
@@ -365,7 +401,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
-() async {
+  Future<void> _pickReaction() async {
     final type = await ReactionPicker.show(context, current: _myReaction);
     if (type == null) return;
     try {

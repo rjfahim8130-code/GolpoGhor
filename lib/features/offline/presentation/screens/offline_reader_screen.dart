@@ -2,7 +2,6 @@
 // ─────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -14,7 +13,6 @@ import '../../../../core/services/offline_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
-import '../../../../routing/route_names.dart';
 import '../../../reader/presentation/widgets/reader_bottom_bar.dart';
 import '../../../reader/presentation/widgets/reader_content.dart';
 import '../../../reader/presentation/widgets/reader_watermark.dart';
@@ -192,8 +190,6 @@ class _OfflineReaderScreenState extends State<OfflineReaderScreen> {
       if (remaining.isEmpty) {
         await _service.removeNovel(_novel!.id);
       } else {
-        final d = await _service.getOfflineNovel(_novel!.id);
-        // overwrite remaining
         await _service.saveNovelWithEpisodes(
           novelId: _novel!.id,
           title: _novel!.title,
