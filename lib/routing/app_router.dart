@@ -9,6 +9,7 @@ import '../core/services/auth_service.dart';
 import '../core/widgets/main_scaffold.dart';
 import '../core/widgets/not_found_screen.dart';
 import '../features/admin/presentation/screens/admin_dashboard_screen.dart';
+import '../features/admin/presentation/screens/admin_links_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
 import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
@@ -36,6 +37,7 @@ import '../features/profile/presentation/screens/insights_screen.dart';
 import '../features/profile/presentation/screens/my_posts_screen.dart';
 import '../features/profile/presentation/screens/notification_settings_screen.dart';
 import '../features/profile/presentation/screens/profile_analytics_screen.dart';
+import '../features/profile/presentation/screens/referral_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
 import '../features/profile/presentation/screens/saved_screen.dart';
 import '../features/profile/presentation/screens/set_password_screen.dart';
@@ -314,6 +316,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RouteNames.profileAnalytics,
         builder: (_, __) => const ProfileAnalyticsScreen(),
       ),
+      GoRoute(
+        path: RouteNames.referral,
+        builder: (_, __) => const ReferralScreen(),
+      ),
 
       // OFFLINE
       GoRoute(
@@ -353,6 +359,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.adminUsers,
         builder: (_, __) => const AdminUsersScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.adminLinks,
+        builder: (_, __) => const AdminLinksScreen(),
       ),
 
       // LEGAL

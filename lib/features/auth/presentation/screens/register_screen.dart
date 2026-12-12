@@ -26,6 +26,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+  final _refCode = TextEditingController();
   final _auth = AuthService();
   bool _obscure = true;
   bool _loading = false;
@@ -36,6 +37,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _email.dispose();
     _password.dispose();
     _confirm.dispose();
+    _refCode.dispose();
     super.dispose();
   }
 
@@ -53,6 +55,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: _email.text.trim(),
         password: _password.text,
         fullName: _name.text.trim(),
+        referredByCode: _refCode.text.trim().isNotEmpty
+            ? _refCode.text.trim()
+            : null,
       );
       if (!mounted) return;
       final l10n = context.l10n;
@@ -214,6 +219,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       }
                       return null;
                     },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _refCode,
+                    style: TextStyle(color: primaryText),
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: InputDecoration(
+                      labelText: l10n.t('referralCodeOptional'),
+                      prefixIcon: const Icon(Icons.people_alt_outlined),
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
                   const SizedBox(height: 24),
                   SizedBox(

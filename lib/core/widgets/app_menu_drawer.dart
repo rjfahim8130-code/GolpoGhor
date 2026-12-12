@@ -4,10 +4,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../localization/app_localizations.dart';
 import '../../routing/route_names.dart';
 import 'cached_avatar.dart';
+import '../models/dynamic_link_model.dart';
 
 class AppMenuDrawer extends ConsumerWidget {
   static const Color _bgLight = Color(0xFFFFFFFF);
@@ -71,7 +74,51 @@ class AppMenuDrawer extends ConsumerWidget {
                           radius: 26,
                           tappable: false,
                         ),
-                        if (isAdmin)
+              
+          // Dynamic links (admin-managed)
+          FutureBuilder<List<DynamicLinkModel>>(
+            future: () async {
+              try {
+                final value = await Supabase.instance.client
+                    .from('dynamic_links')
+                    .select()
+                    .eq('is_active', true);
+                return (value as List)
+                    .map((e) => DynamicLinkModel.fromJson(
+                          Map<String, dynamic>.from(e as Map),
+                        ))
+                    .toList();
+              } catch (_) {
+                return <DynamicLinkModel>[];
+              }
+            }(),
+            builder: (context, snapshot) {
+              final links = snapshot.data;
+              if (links == null || links.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return Column(
+                children: [
+                  for (final link in links)
+                    ListTile(
+                      leading: const Icon(Icons.link, color: _brandGreen),
+                      title: Text(link.label, style: TextStyle(color: primaryText)),
+                      onTap: () async {
+                        Navigator.pop(context);
+                        final uri = Uri.tryParse(link.url);
+                        if (uri == null) return;
+                        try {
+                          await launchUrl(uri, mode: LaunchMode.externalApplication);
+                        } catch (_) {}
+                      },
+                    ),
+                  Divider(color: borderColor),
+                ],
+              );
+            },
+          ),
+
+          if (isAdmin)
                           Positioned(
                             right: -4,
                             bottom: -4,
@@ -160,6 +207,13 @@ class AppMenuDrawer extends ConsumerWidget {
                     Icons.analytics_outlined,
                     l10n.analytics,
                     RouteNames.profileAnalytics,
+                    primaryText,
+                  ),
+                  _tile(
+                    context,
+                    Icons.people_outline,
+                    l10n.t('referralSystem'),
+                    RouteNames.referral,
                     primaryText,
                   ),
                   _tile(

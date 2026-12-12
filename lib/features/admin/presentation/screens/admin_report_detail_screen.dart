@@ -3,7 +3,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/constants/supabase_constants.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/services/report_service.dart';
 
@@ -35,15 +37,62 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
     if (id == null) return;
     setState(() => _busy = true);
     try {
-      if (action == 'reviewed') await _service.markReviewed(id);
-      if (action == 'dismiss') await _service.dismiss(id);
+      if (action == 'reviewed') {
+        await _service.markReviewed(id);
+      } else if (action == 'dismiss') {
+        await _service.dismiss(id);
+      } else if (action == 'delete_content') {
+        final type = widget.report['target_type']?.toString();
+        final targetId = widget.report['target_id']?.toString();
+        if (type != null && targetId != null && targetId.isNotEmpty) {
+          final client = Supabase.instance.client;
+          if (type == 'story') {
+            await client
+                .from(SupabaseConstants.stories)
+                .delete()
+                .eq('id', targetId);
+          } else if (type == 'novel') {
+            await client
+                .from(SupabaseConstants.novels)
+                .delete()
+                .eq('id', targetId);
+          } else if (type == 'episode') {
+            await client
+                .from(SupabaseConstants.episodes)
+                .delete()
+                .eq('id', targetId);
+          } else if (type == 'video') {
+            await client
+                .from(SupabaseConstants.videoPosts)
+                .delete()
+                .eq('id', targetId);
+          }
+        }
+        await _service.markReviewed(id);
+      } else if (action == 'ban_user' || action == 'suspend_user') {
+        final userId = widget.report['reported_user_id']?.toString() ??
+            widget.report['target_user_id']?.toString();
+        if (userId != null && userId.isNotEmpty) {
+          final status = action == 'ban_user' ? 'banned' : 'suspended';
+          await Supabase.instance.client
+              .from(SupabaseConstants.profiles)
+              .update({'account_status': status}).eq('id', userId);
+        }
+        await _service.markReviewed(id);
+      }
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(context.l10n.ok)),
         );
         context.pop();
       }
-    } catch (_) {
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -93,7 +142,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
                     const Icon(Icons.flag, color: _dangerColor),
                     const SizedBox(width: 8),
                     Text(
-                      '${l10n.typeLabel}:${r['target_type']}',
+                      '${l10n.typeLabel}: ${r['target_type']}',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: primaryText,
@@ -103,7 +152,7 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
                 ),
                 Divider(height: 20, color: borderColor),
                 Text(
-                  '${l10n.reasonLabel}:${r['reason']}',
+                  '${l10n.reasonLabel}: ${r['reason']}',
                   style: TextStyle(fontSize: 13, color: primaryText),
                 ),
                 const SizedBox(height: 8),
@@ -115,6 +164,14 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
             ),
           ),
           const SizedBox(height: 20),
+          Text(
+            l10n.t('moderationActions'),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: primaryText,
+            ),
+          ),
+          const SizedBox(height: 10),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: _brandGreen,
@@ -135,6 +192,43 @@ class _AdminReportDetailScreenState extends State<AdminReportDetailScreen> {
             onPressed: _busy ? null : () => _action('dismiss'),
             icon: const Icon(Icons.close),
             label: Text(l10n.cancel),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _dangerColor,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            onPressed: _busy
+                ? null
+                : () {
+                    showDialog<void>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: Text(l10n.t('deleteContent')),
+                        content: Text(l10n.cannotUndoLong),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: Text(l10n.cancel),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.pop(ctx);
+                              _action('delete_content');
+                            },
+                            child: Text(
+                              l10n.delete,
+                              style: const TextStyle(color: _dangerColor),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+            icon: const Icon(Icons.delete_forever),
+            label: Text(l10n.t('deleteContent')),
           ),
         ],
       ),

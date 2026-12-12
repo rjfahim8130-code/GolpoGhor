@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'admin_links_screen.dart';
+
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/providers/video_feature_provider.dart';
 import '../../../../core/services/admin_service.dart';
@@ -393,6 +395,33 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       SnackBar(content: Text('$e')),
                     );
                   }
+                },
+              ),
+            ),
+            const SizedBox(height: 24),
+            _sectionHeader(l10n.t('dynamicLinks'), primaryText),
+            Card(
+              elevation: 0,
+              color: cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: borderColor, width: 1),
+              ),
+              child: ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: _brandGreen,
+                  child: Icon(Icons.link, color: Colors.white, size: 20),
+                ),
+                title: Text(
+                  l10n.t('manageDynamicLinks'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: primaryText,
+                  ),
+                ),
+                trailing: Icon(Icons.chevron_right, color: secondary),
+                onTap: () {
+                  context.push(RouteNames.adminLinks);
                 },
               ),
             ),

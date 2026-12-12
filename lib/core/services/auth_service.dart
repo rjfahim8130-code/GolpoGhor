@@ -54,15 +54,43 @@ class AuthService {
     required String email,
     required String password,
     String? fullName,
+    String? referredByCode,
   }) async {
-    return _client.auth.signUp(
+    final code = referredByCode?.trim().toUpperCase();
+    final res = await _client.auth.signUp(
       email: email.trim(),
       password: password,
       data: {
         if (fullName != null && fullName.trim().isNotEmpty)
           'full_name': fullName.trim(),
+        if (code != null && code.isNotEmpty) 'referred_by_code': code,
       },
     );
+
+    // Referral: link new user to referrer by invite_code
+    if (code != null && code.isNotEmpty && res.user != null) {
+      try {
+        final referrer = await _client
+            .from(SupabaseConstants.profiles)
+            .select('id')
+            .eq('invite_code', code)
+            .maybeSingle();
+
+        if (referrer != null && referrer['id'] != res.user!.id) {
+          await _client.from('referrals').insert({
+            'referrer_id': referrer['id'],
+            'referred_id': res.user!.id,
+          });
+          await _client.from(SupabaseConstants.profiles).update({
+            'referred_by': referrer['id'],
+          }).eq('id', res.user!.id);
+        }
+      } catch (e) {
+        debugPrint('REFERRAL_PROCESS_FAILED: $e');
+      }
+    }
+
+    return res;
   }
 
   Future<AuthResponse> signInWithEmail({

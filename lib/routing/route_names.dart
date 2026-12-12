@@ -54,6 +54,7 @@ abstract final class RouteNames {
   static const follows = '/follows';
   static const insights = '/insights';
   static const profileAnalytics = '/profile/analytics';
+  static const referral = '/referral';
 
   // ---------- Settings sub ----------
   static const notificationSettings = '/settings/notifications';
@@ -72,6 +73,7 @@ abstract final class RouteNames {
   static const adminReports = '/admin/reports';
   static const adminReportDetail = '/admin/report-detail';
   static const adminUsers = '/admin/users';
+  static const adminLinks = '/admin/links';
 
   // ---------- Legal ----------
   static const legal = '/legal';
