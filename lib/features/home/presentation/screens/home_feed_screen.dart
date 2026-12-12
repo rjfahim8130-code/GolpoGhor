@@ -101,10 +101,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           novels = results[1] as List<NovelModel>;
           break;
         case 3:
+          // Following: only content from authors the user follows
           final results = await Future.wait([
-            _storyService.getFeed(limit: _limit, offset: 0),
-            _novelService.getFeed(limit: 8, offset: 0),
-            _episodeService.getFeed(limit: 10, offset: 0),
+            _storyService.getFollowingFeed(limit: _limit, offset: 0),
+            _novelService.getFollowingFeed(limit: 8, offset: 0),
+            _episodeService.getFollowingFeed(limit: 10, offset: 0),
           ]);
           stories = results[0] as List<StoryModel>;
           novels = results[1] as List<NovelModel>;

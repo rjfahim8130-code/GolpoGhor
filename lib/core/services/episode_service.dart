@@ -66,6 +66,35 @@ class EpisodeService {
         .toList();
   }
 
+  Future<List<EpisodeModel>> getFollowingFeed({
+    int limit = 20,
+    int offset = 0,
+  }) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) return [];
+    final rows = await _client
+        .from(SupabaseConstants.follows)
+        .select('following_id')
+        .eq('follower_id', uid);
+    final ids = (rows as List)
+        .map((e) => (e as Map)['following_id'] as String?)
+        .whereType<String>()
+        .toList();
+    if (ids.isEmpty) return [];
+    final data = await _client
+        .from(SupabaseConstants.episodes)
+        .select(_selectWithAuthor)
+        .eq('is_published', true)
+        .inFilter('author_id', ids)
+        .order('created_at', ascending: false)
+        .range(offset, offset + limit - 1);
+    return (data as List)
+        .map((e) => EpisodeModel.fromJson(
+              _mapWithAuthor(Map<String, dynamic>.from(e as Map)),
+            ))
+        .toList();
+  }
+
   Future<EpisodeModel?> getById(String id) async {
     final data = await _client
         .from(SupabaseConstants.episodes)
