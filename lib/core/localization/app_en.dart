@@ -618,5 +618,9 @@ class AppEn {
     // Offline global banner
     'offlineGlobalBanner': 'You are offline. New content will not load.',
     'reconnect': 'Reconnect',
-  };
+      'announcements': 'Announcements',
+    'manageAnnouncements': 'Manage Announcements',
+    'shareReferralMsg': 'Refer your friends using your profile code.',
+    'noAnnouncements': 'No announcements',
+};
 }

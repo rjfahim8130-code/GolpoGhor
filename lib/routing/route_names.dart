@@ -75,6 +75,7 @@ abstract final class RouteNames {
   static const adminReportDetail = '/admin/report-detail';
   static const adminUsers = '/admin/users';
   static const adminLinks = '/admin/links';
+  static const adminAnnouncements = '/admin/announcements';
 
   // ---------- Legal ----------
   static const legal = '/legal';

@@ -14,6 +14,7 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../routing/route_names.dart';
+import 'admin_announcements_screen.dart';
 import '../widgets/admin_stats_card.dart';
 import 'admin_users_screen.dart';
 
@@ -420,6 +421,33 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 trailing: Icon(Icons.chevron_right, color: secondary),
                 onTap: () {
                   context.push(RouteNames.adminLinks);
+                },
+              ),
+            ),
+            const SizedBox(height: 24),
+            _sectionHeader(l10n.t('announcements'), primaryText),
+            Card(
+              elevation: 0,
+              color: cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: borderColor, width: 1),
+              ),
+              child: ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: _brandGreen,
+                  child: Icon(Icons.campaign, color: Colors.white, size: 20),
+                ),
+                title: Text(
+                  l10n.t('manageAnnouncements'),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: primaryText,
+                  ),
+                ),
+                trailing: Icon(Icons.chevron_right, color: secondary),
+                onTap: () {
+                  context.push(RouteNames.adminAnnouncements);
                 },
               ),
             ),

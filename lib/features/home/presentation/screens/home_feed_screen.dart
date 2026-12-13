@@ -1,6 +1,7 @@
 // File: lib/features/home/presentation/screens/home_feed_screen.dart
 // ─────────────────────────────────────────────────────
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,8 @@ import '../../../../core/models/novel_model.dart';
 import '../../../../core/models/story_model.dart';
 import '../../../../core/services/episode_service.dart';
 import '../../../../core/services/novel_service.dart';
+import '../../../../core/models/announcement_model.dart';
+import '../../../../core/services/announcement_service.dart';
 import '../../../../core/services/reading_history_service.dart';
 import '../../../../core/services/story_service.dart';
 import '../../../../core/widgets/skeleton_loader.dart';
@@ -36,6 +39,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   final _novelService = NovelService();
   final _episodeService = EpisodeService();
   final _historyService = ReadingHistoryService();
+  final _announcementService = AnnouncementService();
+  List<AnnouncementModel> _announcements = [];
   final _scroll = ScrollController();
 
   final List<dynamic> _items = [];
@@ -77,6 +82,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       _hasMore = true;
     });
     try {
+      final anns = await _announcementService.getAnnouncements();
       final history = await _historyService.getAll();
 
       List<StoryModel> stories;
@@ -132,7 +138,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       if (!mounted) return;
       setState(() {
         _history.clear();
-        _history.addAll(history.take(3));
+        _announcements = anns;
+        _history.clear();
+        if (history.isNotEmpty) {
+          _history.add(history.first);
+        }
         _items
           ..clear()
           ..addAll(combined);
@@ -285,16 +295,51 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       child: ListView.builder(
         controller: _scroll,
         padding: const EdgeInsets.only(top: 8, bottom: 24),
-        itemCount: (filtered.isEmpty && _selectedTab == 0)
-            ? 2
-            : (_selectedTab == 0 && _history.isNotEmpty ? 1 : 0) +
-                filtered.length +
-                (_loadingMore ? 1 : 0),
+        itemCount: (_announcements.isNotEmpty ? 1 : 0) +
+            (_selectedTab == 0 && _history.isNotEmpty ? 1 : 0) +
+            (filtered.isEmpty && _selectedTab == 0 && _announcements.isEmpty && _history.isEmpty
+                ? 1
+                : filtered.length) +
+            (_loadingMore ? 1 : 0),
         itemBuilder: (context, index) {
           int adjustedIndex = index;
 
-          if (_selectedTab == 0 && _history.isNotEmpty) {
+          // 1) Announcement banner (all tabs)
+          if (_announcements.isNotEmpty) {
             if (index == 0) {
+              return SizedBox(
+                height: 120,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  itemCount: _announcements.length,
+                  itemBuilder: (_, i) {
+                    return Container(
+                      margin: const EdgeInsets.only(right: 12),
+                      width: 300,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: CachedNetworkImage(
+                          imageUrl: _announcements[i].imageUrl,
+                          fit: BoxFit.cover,
+                          errorWidget: (_, __, ___) => Container(
+                            color: Colors.grey.shade300,
+                            alignment: Alignment.center,
+                            child: const Icon(Icons.campaign),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              );
+            }
+            adjustedIndex -= 1;
+          }
+
+          // 2) Single recently-read card (For You only)
+          if (_selectedTab == 0 && _history.isNotEmpty) {
+            if (adjustedIndex == 0) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -324,12 +369,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                       ],
                     ),
                   ),
-                  ..._history.map((h) => ContinueReadingCard(item: h)),
+                  ContinueReadingCard(item: _history.first),
                   const SizedBox(height: 12),
                 ],
               );
             }
-            adjustedIndex = index - 1;
+            adjustedIndex -= 1;
           }
 
           if (adjustedIndex >= filtered.length) {

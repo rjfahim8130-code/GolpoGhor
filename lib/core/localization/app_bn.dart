@@ -613,5 +613,9 @@ class AppBn {
     // Offline global banner
     'offlineGlobalBanner': 'আপনি অফলাইনে আছেন। নতুন কনটেন্ট লোড হবে না।',
     'reconnect': 'পুনরায় সংযোগ',
-  };
+      'announcements': 'ঘোষণা',
+    'manageAnnouncements': 'ঘোষণা ম্যানেজ করুন',
+    'shareReferralMsg': 'আপনার প্রোফাইল কোডের মাধ্যমে বন্ধুদের রেফার করুন।',
+    'noAnnouncements': 'কোনো ঘোষণা নেই',
+};
 }

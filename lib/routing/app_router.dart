@@ -9,6 +9,7 @@ import '../core/services/auth_service.dart';
 import '../core/widgets/main_scaffold.dart';
 import '../core/widgets/not_found_screen.dart';
 import '../features/admin/presentation/screens/admin_dashboard_screen.dart';
+import '../features/admin/presentation/screens/admin_announcements_screen.dart';
 import '../features/admin/presentation/screens/admin_links_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
 import '../features/auth/presentation/screens/forgot_password_screen.dart';
@@ -371,6 +372,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.adminLinks,
         builder: (_, __) => const AdminLinksScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.adminAnnouncements,
+        builder: (_, __) => const AdminAnnouncementsScreen(),
       ),
 
       // LEGAL
