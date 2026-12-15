@@ -617,5 +617,11 @@ class AppBn {
     'manageAnnouncements': 'ঘোষণা ম্যানেজ করুন',
     'shareReferralMsg': 'আপনার প্রোফাইল কোডের মাধ্যমে বন্ধুদের রেফার করুন।',
     'noAnnouncements': 'কোনো ঘোষণা নেই',
+    'forYou': 'আপনার জন্য',
+    'viewReplies': 'রিপ্লাই দেখুন',
+    'viewAllReplies': 'সব রিপ্লাই দেখুন',
+    'replies': 'রিপ্লাই',
+    'noReplies': 'কোনো রিপ্লাই নেই',
+    'writeReply': 'রিপ্লাই লিখুন',
 };
 }

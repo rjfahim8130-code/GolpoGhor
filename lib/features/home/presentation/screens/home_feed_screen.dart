@@ -199,7 +199,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
 
     final l10n = context.l10n;
     final tabs = [
-      l10n.t('home'),
+      l10n.t('forYou'),
       l10n.popular,
       l10n.trending,
       l10n.following,

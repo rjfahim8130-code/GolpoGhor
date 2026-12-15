@@ -14,6 +14,7 @@ import '../../../../core/services/follow_service.dart';
 import '../../../../core/widgets/cached_avatar.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../screens/comment_replies_screen.dart';
 import 'comment_tile.dart';
 
 class CommentSection extends ConsumerStatefulWidget {
@@ -355,7 +356,7 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
                               },
                               onDelete: () => _delete(c),
                             ),
-                            ...replies.map(
+                            ...replies.take(2).map(
                               (r) => CommentTile(
                                 comment: r,
                                 myId: myId,
@@ -364,6 +365,36 @@ class _CommentSectionState extends ConsumerState<CommentSection> {
                                 onDelete: () => _delete(r),
                               ),
                             ),
+                            if (replies.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 56, bottom: 4),
+                                child: TextButton(
+                                  onPressed: () async {
+                                    await Navigator.of(
+                                      context,
+                                      rootNavigator: true,
+                                    ).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => CommentRepliesScreen(
+                                          parentComment: c,
+                                          ownerId: widget.ownerId,
+                                        ),
+                                      ),
+                                    );
+                                    if (mounted) _load();
+                                  },
+                                  child: Text(
+                                    replies.length > 2
+                                        ? '${l10n.t('viewAllReplies')} (${replies.length})'
+                                        : l10n.t('viewReplies'),
+                                    style: const TextStyle(
+                                      color: Color(0xFF159447),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         );
                       },

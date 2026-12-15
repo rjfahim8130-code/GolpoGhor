@@ -1,0 +1,10 @@
+Already on main (no need re-copy unless your branch lags):
+- offline_service v2, offline screens, reader_screen pickReaction/offline fallback
+- announcement_*, referral_screen, admin_links, admin_announcements
+- getFollowingFeed on story/novel/episode + home following tab
+- url_launcher in pubspec
+
+This zip replaces: router, route_names, home tabs For You, comment replies wire,
+comment_replies_screen, l10n keys, text-only README.
+
+After merge: delete files listed in DELETE/remove_these_files.txt

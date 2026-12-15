@@ -622,5 +622,11 @@ class AppEn {
     'manageAnnouncements': 'Manage Announcements',
     'shareReferralMsg': 'Refer your friends using your profile code.',
     'noAnnouncements': 'No announcements',
+    'forYou': 'For You',
+    'viewReplies': 'View replies',
+    'viewAllReplies': 'View all replies',
+    'replies': 'Replies',
+    'noReplies': 'No replies yet',
+    'writeReply': 'Write a reply',
 };
 }

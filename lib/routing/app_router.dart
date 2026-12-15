@@ -23,8 +23,6 @@ import '../features/author/presentation/screens/author_profile_screen.dart';
 import '../features/history/presentation/screens/reading_history_screen.dart';
 import '../features/home/presentation/screens/category_screen.dart';
 import '../features/home/presentation/screens/home_feed_screen.dart';
-import '../features/home/presentation/screens/popular_screen.dart';
-import '../features/home/presentation/screens/trending_screen.dart';
 import '../features/legal/presentation/screens/legal_screen.dart';
 import '../features/notification/presentation/screens/notification_screen.dart';
 import '../features/novel/presentation/screens/novel_details_screen.dart';
@@ -165,14 +163,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
 
       // CONTENT
-      GoRoute(
-        path: RouteNames.popular,
-        builder: (_, __) => const PopularScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.trending,
-        builder: (_, __) => const TrendingScreen(),
-      ),
       GoRoute(
         path: RouteNames.category,
         builder: (context, state) {

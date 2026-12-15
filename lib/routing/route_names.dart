@@ -13,10 +13,7 @@ abstract final class RouteNames {
 
   // ---------- Main ----------
   static const home = '/home';
-  static const discover = '/discover';
   static const inbox = '/inbox';
-  static const popular = '/popular';
-  static const trending = '/trending';
   static const category = '/category';
   static const search = '/search';
   static const notifications = '/notifications';
