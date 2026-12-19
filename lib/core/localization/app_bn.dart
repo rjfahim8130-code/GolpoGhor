@@ -623,5 +623,6 @@ class AppBn {
     'replies': 'রিপ্লাই',
     'noReplies': 'কোনো রিপ্লাই নেই',
     'writeReply': 'রিপ্লাই লিখুন',
+    'appVersion': 'ভার্সন',
 };
 }

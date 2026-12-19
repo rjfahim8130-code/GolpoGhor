@@ -628,5 +628,6 @@ class AppEn {
     'replies': 'Replies',
     'noReplies': 'No replies yet',
     'writeReply': 'Write a reply',
+    'appVersion': 'Version',
 };
 }

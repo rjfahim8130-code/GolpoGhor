@@ -2,6 +2,7 @@
 // ─────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -267,14 +268,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ListTile(
             leading: const Icon(Icons.description_outlined),
             title: Text(l10n.terms),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('${RouteNames.legal}/terms'),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: () async {
+              final uri = Uri.parse(AppConstants.termsOfServiceUrl);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              } else if (context.mounted) {
+                context.push('${RouteNames.legal}/terms');
+              }
+            },
           ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
             title: Text(l10n.privacy),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('${RouteNames.legal}/privacy'),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: () async {
+              final uri = Uri.parse(AppConstants.privacyPolicyUrl);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              } else if (context.mounted) {
+                context.push('${RouteNames.legal}/privacy');
+              }
+            },
           ),
           Divider(color: dividerColor),
           _sectionTitle(context, l10n.about),

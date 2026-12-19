@@ -8,6 +8,16 @@ class AppConstants {
   static const String appNameEn = 'GolpoGhor';
   static const String appVersion = '1.0.1';
 
+  /// Public site (GitHub Pages)
+  static const String publicBaseUrl =
+      'https://rjfahim8130-code.github.io/GolpoGhor';
+  static const String privacyPolicyUrl =
+      'https://rjfahim8130-code.github.io/GolpoGhor/privacy.html';
+  static const String termsOfServiceUrl =
+      'https://rjfahim8130-code.github.io/GolpoGhor/terms.html';
+  static const String supportRepoUrl =
+      'https://github.com/rjfahim8130-code/GolpoGhor';
+
   // ক্যাটাগরি (UI-তে l10n.categoryList ব্যবহার করুন)
   static const List<String> categoryKeys = [
     'catRomance',
