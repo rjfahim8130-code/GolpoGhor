@@ -88,20 +88,19 @@ jobs:
       - name: Update Gradle Wrapper and Disable Lint
         run: |
           cd android
-          # Force Flutter-compatible Gradle (>= 9.3.1)
+          # Force Flutter-compatible Gradle (>= 9.3.1) — no unindented heredoc (breaks YAML)
           mkdir -p gradle/wrapper
-          cat > gradle/wrapper/gradle-wrapper.properties << 'GWEOF'
-distributionBase=GRADLE_USER_HOME
-distributionPath=wrapper/dists
-networkTimeout=10000
-validateDistributionUrl=true
-zipStoreBase=GRADLE_USER_HOME
-zipStorePath=wrapper/dists
-distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-all.zip
-GWEOF
+          {
+            echo 'distributionBase=GRADLE_USER_HOME'
+            echo 'distributionPath=wrapper/dists'
+            echo 'networkTimeout=10000'
+            echo 'validateDistributionUrl=true'
+            echo 'zipStoreBase=GRADLE_USER_HOME'
+            echo 'zipStorePath=wrapper/dists'
+            echo 'distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-all.zip'
+          } > gradle/wrapper/gradle-wrapper.properties
           echo "Gradle wrapper pinned to 9.3.1:"
           cat gradle/wrapper/gradle-wrapper.properties
-
           # lint is configured in app/build.gradle.kts (do NOT append a second android {} block)
           cd ..
 
