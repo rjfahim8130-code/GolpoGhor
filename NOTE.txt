@@ -1,1 +1,1 @@
-gradle-9.5-all.zip = 404; use gradle-9.5.0-all.zip (HTTP 200)
+Fix: isShrinkResources=false when isMinifyEnabled=false

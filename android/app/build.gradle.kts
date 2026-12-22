@@ -54,6 +54,11 @@ android {
                     signingConfigs.getByName("debug")
                 }
             isMinifyEnabled = false
+            isShrinkResources = false
+        }
+        debug {
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 
