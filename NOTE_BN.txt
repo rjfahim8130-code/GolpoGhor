@@ -1,0 +1,8 @@
+CI error: kotlinOptions / jvmTarget deprecated as hard errors on AGP 9.
+
+Fixed:
+- removed kotlinOptions { jvmTarget = ... }
+- added kotlin { compilerOptions { jvmTarget.set(JVM_17) } }
+- android.newDsl=false (Flutter template compatible)
+- AGP 9.3.1 + Kotlin 2.4.20 (Flutter recommended mins)
+- Gradle 9.5.0 (already)

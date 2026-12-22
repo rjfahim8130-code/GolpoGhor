@@ -49,45 +49,49 @@ jobs:
         run: |
           set -e
           if [ -f android/settings.gradle.kts ]; then
-            sed -i -E 's/id\("org\.jetbrains\.kotlin\.android"\) version "[^"]+"/id("org.jetbrains.kotlin.android") version "2.1.0"/' android/settings.gradle.kts
+            sed -i -E 's/id\("org\.jetbrains\.kotlin\.android"\) version "[^"]+"/id("org.jetbrains.kotlin.android") version "2.4.20"/' android/settings.gradle.kts
             grep -n "kotlin" android/settings.gradle.kts || true
           fi
           if [ -f android/settings.gradle ]; then
-            sed -i -E "s/id 'org\.jetbrains\.kotlin\.android' version '[^']+'/id 'org.jetbrains.kotlin.android' version '2.1.0'/" android/settings.gradle
-            sed -i -E 's/id\("org\.jetbrains\.kotlin\.android"\) version "[^"]+"/id("org.jetbrains.kotlin.android") version "2.1.0"/' android/settings.gradle
+            sed -i -E "s/id 'org\.jetbrains\.kotlin\.android' version '[^']+'/id 'org.jetbrains.kotlin.android' version '2.4.20'/" android/settings.gradle
+            sed -i -E 's/id\("org\.jetbrains\.kotlin\.android"\) version "[^"]+"/id("org.jetbrains.kotlin.android") version "2.4.20"/' android/settings.gradle
             grep -n "kotlin" android/settings.gradle || true
           fi
 
-      - name: Upgrade Android Gradle Plugin (Flutter min AGP 9.1.1 + Gradle 9.5.0)
+      - name: Upgrade Android Gradle Plugin (Flutter min AGP 9.3.1 + Gradle 9.5.0)
         run: |
           set -e
           # settings.gradle.kts (plugins DSL)
           if [ -f android/settings.gradle.kts ]; then
-            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "9.1.1"/' android/settings.gradle.kts
-            sed -i -E 's/id\("com\.android\.library"\) version "[^"]+"/id("com.android.library") version "9.1.1"/' android/settings.gradle.kts
+            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "9.3.1"/' android/settings.gradle.kts
+            sed -i -E 's/id\("com\.android\.library"\) version "[^"]+"/id("com.android.library") version "9.3.1"/' android/settings.gradle.kts
             grep -n "com.android" android/settings.gradle.kts || true
           fi
           if [ -f android/settings.gradle ]; then
-            sed -i -E "s/id 'com\.android\.application' version '[^']+'/id 'com.android.application' version '9.1.1'/" android/settings.gradle
-            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "9.1.1"/' android/settings.gradle
+            sed -i -E "s/id 'com\.android\.application' version '[^']+'/id 'com.android.application' version '9.3.1'/" android/settings.gradle
+            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "9.3.1"/' android/settings.gradle
             grep -n "com.android" android/settings.gradle || true
           fi
           # legacy classpath style
           if [ -f android/build.gradle ]; then
-            sed -i -E "s/com\.android\.tools\.build:gradle:[0-9.]+/com.android.tools.build:gradle:9.1.1/" android/build.gradle || true
+            sed -i -E "s/com\.android\.tools\.build:gradle:[0-9.]+/com.android.tools.build:gradle:9.3.1/" android/build.gradle || true
           fi
 
       - name: Update Kotlin Version in Gradle
         run: |
           if [ -f android/build.gradle ]; then
-            sed -i 's/ext.kotlin_version = .*/ext.kotlin_version = "2.1.0"/' android/build.gradle
+            sed -i 's/ext.kotlin_version = .*/ext.kotlin_version = "2.4.20"/' android/build.gradle
           elif [ -f android/build.gradle.kts ]; then
-            sed -i 's/val kotlinVersion = .*/val kotlinVersion = "2.1.0"/' android/build.gradle.kts
+            sed -i 's/val kotlinVersion = .*/val kotlinVersion = "2.4.20"/' android/build.gradle.kts
           fi
 
       - name: Update Gradle Wrapper and Disable Lint
         run: |
           cd android
+          # Keep classic android{} DSL compatible with current Flutter template
+          if ! grep -q 'android.newDsl' gradle.properties 2>/dev/null; then
+            echo 'android.newDsl=false' >> gradle.properties
+          fi
           # Force Flutter-compatible Gradle (>= 9.5) — no unindented heredoc (breaks YAML)
           mkdir -p gradle/wrapper
           {
