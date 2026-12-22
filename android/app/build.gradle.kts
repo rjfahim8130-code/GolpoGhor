@@ -14,6 +14,16 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// storeFile is relative to android/ (rootProject), NOT android/app/
+val releaseKeystoreFile =
+    keystoreProperties["storeFile"]?.toString()?.let { rootProject.file(it) }
+
+val hasReleaseKeystore =
+    keystorePropertiesFile.exists() &&
+        releaseKeystoreFile != null &&
+        releaseKeystoreFile.exists() &&
+        !keystoreProperties["keyAlias"]?.toString().isNullOrBlank()
+
 android {
     namespace = "com.golpoghor.golpoghor"
     compileSdk = flutter.compileSdkVersion
@@ -35,11 +45,11 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            if (keystorePropertiesFile.exists()) {
+        if (hasReleaseKeystore) {
+            create("release") {
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = file(keystoreProperties["storeFile"] as String)
+                storeFile = releaseKeystoreFile
                 storePassword = keystoreProperties["storePassword"] as String
             }
         }
@@ -48,7 +58,7 @@ android {
     buildTypes {
         release {
             signingConfig =
-                if (keystorePropertiesFile.exists()) {
+                if (hasReleaseKeystore) {
                     signingConfigs.getByName("release")
                 } else {
                     signingConfigs.getByName("debug")

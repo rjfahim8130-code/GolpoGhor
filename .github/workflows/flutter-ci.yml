@@ -233,16 +233,18 @@ jobs:
             exit 0
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
-          cat > android/key.properties << EOF
-          storePassword=$KEYSTORE_PASSWORD
-          keyPassword=$KEY_PASSWORD
-          keyAlias=${KEY_ALIAS:-upload}
-          storeFile=upload-keystore.jks
-          EOF
-          # trim accidental leading spaces from heredoc lines
-          sed -i 's/^[[:space:]]*//' android/key.properties
+          # key.properties lives in android/; storeFile is relative to android/ (rootProject)
+          printf '%s\n' \
+            "storePassword=$KEYSTORE_PASSWORD" \
+            "keyPassword=$KEY_PASSWORD" \
+            "keyAlias=${KEY_ALIAS:-upload}" \
+            "storeFile=upload-keystore.jks" \
+            > android/key.properties
           echo "Release keystore configured."
           ls -la android/upload-keystore.jks android/key.properties
+          echo "--- key.properties ---"
+          # do not print passwords in full CI log if possible — show keys only
+          cut -d= -f1 android/key.properties
 
       - name: Build release APK (obfuscated)
         run: |

@@ -1,1 +1,1 @@
-Fix: isShrinkResources=false when isMinifyEnabled=false
+storeFile now resolved via rootProject.file (android/) not android/app/
