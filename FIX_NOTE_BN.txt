@@ -1,4 +1,10 @@
-CI error: AGP 8.7.3 < Flutter min 8.11.1
-Fix: settings.gradle.kts AGP 8.11.1 + Gradle 8.13
-CI also forces AGP upgrade after flutter create
-Keystore secrets OK — Decode step already passed; only build failed on AGP
+CI error chain:
+1) AGP 8.7.3 < min 8.11.1  → fixed
+2) Gradle 8.13 < min 9.3.1 → this fix
+
+Now pinned:
+- Android Gradle Plugin: 8.11.1
+- Gradle wrapper: 9.3.1
+
+Keystore secrets unchanged — Decode step already OK.
+Push this zip and re-run Flutter CI.
