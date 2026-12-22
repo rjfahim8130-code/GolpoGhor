@@ -49,40 +49,40 @@ jobs:
         run: |
           set -e
           if [ -f android/settings.gradle.kts ]; then
-            sed -i -E 's/id\("org\.jetbrains\.kotlin\.android"\) version "[^"]+"/id("org.jetbrains.kotlin.android") version "1.9.24"/' android/settings.gradle.kts
+            sed -i -E 's/id\("org\.jetbrains\.kotlin\.android"\) version "[^"]+"/id("org.jetbrains.kotlin.android") version "2.1.0"/' android/settings.gradle.kts
             grep -n "kotlin" android/settings.gradle.kts || true
           fi
           if [ -f android/settings.gradle ]; then
-            sed -i -E "s/id 'org\.jetbrains\.kotlin\.android' version '[^']+'/id 'org.jetbrains.kotlin.android' version '1.9.24'/" android/settings.gradle
-            sed -i -E 's/id\("org\.jetbrains\.kotlin\.android"\) version "[^"]+"/id("org.jetbrains.kotlin.android") version "1.9.24"/' android/settings.gradle
+            sed -i -E "s/id 'org\.jetbrains\.kotlin\.android' version '[^']+'/id 'org.jetbrains.kotlin.android' version '2.1.0'/" android/settings.gradle
+            sed -i -E 's/id\("org\.jetbrains\.kotlin\.android"\) version "[^"]+"/id("org.jetbrains.kotlin.android") version "2.1.0"/' android/settings.gradle
             grep -n "kotlin" android/settings.gradle || true
           fi
 
-      - name: Upgrade Android Gradle Plugin (Flutter min 8.11.1)
+      - name: Upgrade Android Gradle Plugin (Flutter min AGP 8.12.1 + Gradle 9.3.1)
         run: |
           set -e
           # settings.gradle.kts (plugins DSL)
           if [ -f android/settings.gradle.kts ]; then
-            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "8.11.1"/' android/settings.gradle.kts
-            sed -i -E 's/id\("com\.android\.library"\) version "[^"]+"/id("com.android.library") version "8.11.1"/' android/settings.gradle.kts
+            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "8.12.1"/' android/settings.gradle.kts
+            sed -i -E 's/id\("com\.android\.library"\) version "[^"]+"/id("com.android.library") version "8.12.1"/' android/settings.gradle.kts
             grep -n "com.android" android/settings.gradle.kts || true
           fi
           if [ -f android/settings.gradle ]; then
-            sed -i -E "s/id 'com\.android\.application' version '[^']+'/id 'com.android.application' version '8.11.1'/" android/settings.gradle
-            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "8.11.1"/' android/settings.gradle
+            sed -i -E "s/id 'com\.android\.application' version '[^']+'/id 'com.android.application' version '8.12.1'/" android/settings.gradle
+            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "8.12.1"/' android/settings.gradle
             grep -n "com.android" android/settings.gradle || true
           fi
           # legacy classpath style
           if [ -f android/build.gradle ]; then
-            sed -i -E "s/com\.android\.tools\.build:gradle:[0-9.]+/com.android.tools.build:gradle:8.11.1/" android/build.gradle || true
+            sed -i -E "s/com\.android\.tools\.build:gradle:[0-9.]+/com.android.tools.build:gradle:8.12.1/" android/build.gradle || true
           fi
 
       - name: Update Kotlin Version in Gradle
         run: |
           if [ -f android/build.gradle ]; then
-            sed -i 's/ext.kotlin_version = .*/ext.kotlin_version = "1.9.24"/' android/build.gradle
+            sed -i 's/ext.kotlin_version = .*/ext.kotlin_version = "2.1.0"/' android/build.gradle
           elif [ -f android/build.gradle.kts ]; then
-            sed -i 's/val kotlinVersion = .*/val kotlinVersion = "1.9.24"/' android/build.gradle.kts
+            sed -i 's/val kotlinVersion = .*/val kotlinVersion = "2.1.0"/' android/build.gradle.kts
           fi
 
       - name: Update Gradle Wrapper and Disable Lint
@@ -102,11 +102,7 @@ GWEOF
           echo "Gradle wrapper pinned to 9.3.1:"
           cat gradle/wrapper/gradle-wrapper.properties
 
-          if [ -f app/build.gradle ]; then
-            echo -e "\nandroid {\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n}" >> app/build.gradle
-          elif [ -f app/build.gradle.kts ]; then
-            echo -e "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}" >> app/build.gradle.kts
-          fi
+          # lint is configured in app/build.gradle.kts (do NOT append a second android {} block)
           cd ..
 
       - name: Ensure INTERNET permission in AndroidManifest

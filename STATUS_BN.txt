@@ -1,0 +1,11 @@
+স্ক্রিনশট অনুযায়ী:
+✅ GitHub Pages / Web deploy — SUCCESS
+❌ Flutter CI (APK) — এখনও FAIL (আগের রান)
+
+এই ফিক্সে:
+1) AGP 8.12.1 + Gradle 9.3.1 + Kotlin 2.1.0
+2) CI আর build.gradle.kts-এ দ্বিতীয় android{} ব্লক অ্যাপেন্ড করে না (এটা বিল্ড ভাঙতে পারে)
+3) lint অ্যাপ ব্লকের ভিতরে
+
+পুশ করে Flutter CI আবার চালান।
+Web/Pages নিয়ে চিন্তা নেই — ঠিক আছে।
