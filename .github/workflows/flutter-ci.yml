@@ -58,7 +58,7 @@ jobs:
             grep -n "kotlin" android/settings.gradle || true
           fi
 
-      - name: Upgrade Android Gradle Plugin (Flutter min AGP 9.1.1 + Gradle 9.5)
+      - name: Upgrade Android Gradle Plugin (Flutter min AGP 9.1.1 + Gradle 9.5.0)
         run: |
           set -e
           # settings.gradle.kts (plugins DSL)
@@ -97,9 +97,9 @@ jobs:
             echo 'validateDistributionUrl=true'
             echo 'zipStoreBase=GRADLE_USER_HOME'
             echo 'zipStorePath=wrapper/dists'
-            echo 'distributionUrl=https\://services.gradle.org/distributions/gradle-9.5-all.zip'
+            echo 'distributionUrl=https\://services.gradle.org/distributions/gradle-9.5.0-all.zip'
           } > gradle/wrapper/gradle-wrapper.properties
-          echo "Gradle wrapper pinned to 9.5:"
+          echo "Gradle wrapper pinned to 9.5.0:"
           cat gradle/wrapper/gradle-wrapper.properties
           # lint is configured in app/build.gradle.kts (do NOT append a second android {} block)
           cd ..

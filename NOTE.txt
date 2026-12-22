@@ -1,3 +1,1 @@
-Error: AGP 8.12.1 < min 9.1.1
-Warning: Gradle 9.3.1 -> need 9.5+
-Fixed: AGP 9.1.1 + Gradle 9.5
+gradle-9.5-all.zip = 404; use gradle-9.5.0-all.zip (HTTP 200)
