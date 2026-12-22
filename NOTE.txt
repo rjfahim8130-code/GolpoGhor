@@ -1,1 +1,3 @@
-YAML line 94 fixed: heredoc replaced with indented echo block
+Error: AGP 8.12.1 < min 9.1.1
+Warning: Gradle 9.3.1 -> need 9.5+
+Fixed: AGP 9.1.1 + Gradle 9.5

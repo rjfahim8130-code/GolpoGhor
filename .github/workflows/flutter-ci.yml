@@ -58,23 +58,23 @@ jobs:
             grep -n "kotlin" android/settings.gradle || true
           fi
 
-      - name: Upgrade Android Gradle Plugin (Flutter min AGP 8.12.1 + Gradle 9.3.1)
+      - name: Upgrade Android Gradle Plugin (Flutter min AGP 9.1.1 + Gradle 9.5)
         run: |
           set -e
           # settings.gradle.kts (plugins DSL)
           if [ -f android/settings.gradle.kts ]; then
-            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "8.12.1"/' android/settings.gradle.kts
-            sed -i -E 's/id\("com\.android\.library"\) version "[^"]+"/id("com.android.library") version "8.12.1"/' android/settings.gradle.kts
+            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "9.1.1"/' android/settings.gradle.kts
+            sed -i -E 's/id\("com\.android\.library"\) version "[^"]+"/id("com.android.library") version "9.1.1"/' android/settings.gradle.kts
             grep -n "com.android" android/settings.gradle.kts || true
           fi
           if [ -f android/settings.gradle ]; then
-            sed -i -E "s/id 'com\.android\.application' version '[^']+'/id 'com.android.application' version '8.12.1'/" android/settings.gradle
-            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "8.12.1"/' android/settings.gradle
+            sed -i -E "s/id 'com\.android\.application' version '[^']+'/id 'com.android.application' version '9.1.1'/" android/settings.gradle
+            sed -i -E 's/id\("com\.android\.application"\) version "[^"]+"/id("com.android.application") version "9.1.1"/' android/settings.gradle
             grep -n "com.android" android/settings.gradle || true
           fi
           # legacy classpath style
           if [ -f android/build.gradle ]; then
-            sed -i -E "s/com\.android\.tools\.build:gradle:[0-9.]+/com.android.tools.build:gradle:8.12.1/" android/build.gradle || true
+            sed -i -E "s/com\.android\.tools\.build:gradle:[0-9.]+/com.android.tools.build:gradle:9.1.1/" android/build.gradle || true
           fi
 
       - name: Update Kotlin Version in Gradle
@@ -88,7 +88,7 @@ jobs:
       - name: Update Gradle Wrapper and Disable Lint
         run: |
           cd android
-          # Force Flutter-compatible Gradle (>= 9.3.1) — no unindented heredoc (breaks YAML)
+          # Force Flutter-compatible Gradle (>= 9.5) — no unindented heredoc (breaks YAML)
           mkdir -p gradle/wrapper
           {
             echo 'distributionBase=GRADLE_USER_HOME'
@@ -97,9 +97,9 @@ jobs:
             echo 'validateDistributionUrl=true'
             echo 'zipStoreBase=GRADLE_USER_HOME'
             echo 'zipStorePath=wrapper/dists'
-            echo 'distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-all.zip'
+            echo 'distributionUrl=https\://services.gradle.org/distributions/gradle-9.5-all.zip'
           } > gradle/wrapper/gradle-wrapper.properties
-          echo "Gradle wrapper pinned to 9.3.1:"
+          echo "Gradle wrapper pinned to 9.5:"
           cat gradle/wrapper/gradle-wrapper.properties
           # lint is configured in app/build.gradle.kts (do NOT append a second android {} block)
           cd ..
