@@ -81,6 +81,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   int _commentCount = 0;
   int _viewCount = 0;
   double _progress = 0;
+  String? _historyId;
+  DateTime? _lastProgressSave;
+  bool _restoringScroll = false;
 
   bool get _isStory => widget.kind == ReaderKind.story;
 
@@ -147,15 +150,61 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   @override
   void dispose() {
+    _persistProgress(force: true);
     _scroll.dispose();
     super.dispose();
   }
 
   void _onScroll() {
-    if (!_scroll.hasClients) return;
+    if (!_scroll.hasClients || _restoringScroll) return;
     final max = _scroll.position.maxScrollExtent;
-    if (max <= 0) return;
-    setState(() => _progress = (_scroll.offset / max).clamp(0.0, 1.0));
+    if (max <= 0) {
+      if (_progress != 0) setState(() => _progress = 0);
+      return;
+    }
+    final next = (_scroll.offset / max).clamp(0.0, 1.0);
+    if ((next - _progress).abs() < 0.001) return;
+    setState(() => _progress = next);
+    _scheduleProgressSave();
+  }
+
+  void _scheduleProgressSave() {
+    final now = DateTime.now();
+    if (_lastProgressSave != null &&
+        now.difference(_lastProgressSave!).inMilliseconds < 600) {
+      return;
+    }
+    _lastProgressSave = now;
+    _persistProgress();
+  }
+
+  Future<void> _persistProgress({bool force = false}) async {
+    final id = _historyId;
+    if (id == null) return;
+    try {
+      await _historyService.updateProgress(id, _progress);
+    } catch (_) {}
+  }
+
+  Future<void> _restoreScrollFromHistory() async {
+    final id = _historyId;
+    if (id == null) return;
+    try {
+      final item = await _historyService.getById(id);
+      if (item == null || item.progress <= 0.01) return;
+      // Wait until list has layout
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      if (!mounted || !_scroll.hasClients) return;
+      final max = _scroll.position.maxScrollExtent;
+      if (max <= 0) return;
+      _restoringScroll = true;
+      final target = (item.progress * max).clamp(0.0, max);
+      _scroll.jumpTo(target);
+      setState(() => _progress = item.progress.clamp(0.0, 1.0));
+      _restoringScroll = false;
+    } catch (_) {
+      _restoringScroll = false;
+    }
   }
 
   Future<void> _load() async {
@@ -292,8 +341,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Future<void> _recordHistory() async {
     try {
       if (_isStory && _story != null) {
+        _historyId = _story!.id;
         await _historyService.record(
-          id: _story!.id,
+          id: _historyId!,
           title: _story!.title,
           author: _story!.authorName,
           coverUrl: _story!.coverUrl,
@@ -301,16 +351,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
           progress: _progress,
         );
       } else if (!_isStory && _episode != null) {
+        _historyId = 'ep_${_episode!.id}';
         await _historyService.record(
-          id: 'ep_${_episode!.id}',
+          id: _historyId!,
           title: _episode!.title.isNotEmpty
               ? _episode!.title
               : 'Episode ${_episode!.chapterNumber}',
           author: _authorName,
+          coverUrl: _episode!.coverUrl,
           kind: 'episode',
           progress: _progress,
         );
       }
+      // Restore previous scroll position after first layout
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _restoreScrollFromHistory();
+      });
     } catch (_) {}
   }
 

@@ -92,7 +92,7 @@ class ContinueReadingCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '${(item.progress * 100).round()}% · ${TimeAgo.of(context, item.lastReadAt)}',
+                        '${item.progressPercent}% · ${TimeAgo.of(context, item.lastReadAt)}',
                         style: TextStyle(fontSize: 11, color: secondary),
                       ),
                     ],

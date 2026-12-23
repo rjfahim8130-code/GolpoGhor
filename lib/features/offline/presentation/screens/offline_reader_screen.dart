@@ -10,6 +10,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/content_block_model.dart';
 import '../../../../core/models/offline_novel_model.dart';
 import '../../../../core/services/offline_service.dart';
+import '../../../../core/services/reading_history_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
@@ -41,6 +42,7 @@ class _OfflineReaderScreenState extends State<OfflineReaderScreen> {
   static const Color _dangerColor = Color(0xFFE41E3F);
 
   final _service = OfflineService();
+  final _historyService = ReadingHistoryService();
   final _scroll = ScrollController();
 
   OfflineStoryModel? _story;
@@ -49,6 +51,9 @@ class _OfflineReaderScreenState extends State<OfflineReaderScreen> {
   bool _loading = true;
   String? _error;
   double _progress = 0;
+  String? _historyId;
+  DateTime? _lastProgressSave;
+  bool _restoringScroll = false;
 
   @override
   void initState() {
@@ -59,16 +64,92 @@ class _OfflineReaderScreenState extends State<OfflineReaderScreen> {
 
   @override
   void dispose() {
+    _persistProgress(force: true);
     _scroll.dispose();
     super.dispose();
   }
 
   void _onScroll() {
-    if (!_scroll.hasClients) return;
+    if (!_scroll.hasClients || _restoringScroll) return;
     final max = _scroll.position.maxScrollExtent;
-    if (max <= 0) return;
-    setState(() => _progress = (_scroll.offset / max).clamp(0.0, 1.0));
+    if (max <= 0) {
+      if (_progress != 0) setState(() => _progress = 0);
+      return;
+    }
+    final next = (_scroll.offset / max).clamp(0.0, 1.0);
+    if ((next - _progress).abs() < 0.001) return;
+    setState(() => _progress = next);
+    _scheduleProgressSave();
   }
+
+  void _scheduleProgressSave() {
+    final now = DateTime.now();
+    if (_lastProgressSave != null &&
+        now.difference(_lastProgressSave!).inMilliseconds < 600) {
+      return;
+    }
+    _lastProgressSave = now;
+    _persistProgress();
+  }
+
+  Future<void> _persistProgress({bool force = false}) async {
+    final id = _historyId;
+    if (id == null) return;
+    try {
+      await _historyService.updateProgress(id, _progress);
+    } catch (_) {}
+  }
+
+  Future<void> _recordHistory() async {
+    try {
+      if (_story != null) {
+        _historyId = _story!.id;
+        await _historyService.record(
+          id: _historyId!,
+          title: _story!.title,
+          author: _story!.authorName,
+          coverUrl: _story!.coverUrl,
+          kind: 'story',
+          progress: _progress,
+        );
+      } else if (_episode != null) {
+        _historyId = 'ep_${_episode!.id}';
+        await _historyService.record(
+          id: _historyId!,
+          title: _episode!.title.isNotEmpty
+              ? _episode!.title
+              : 'Episode ${_episode!.chapterNumber}',
+          author: _novel?.authorName,
+          coverUrl: _novel?.coverUrl,
+          kind: 'episode',
+          progress: _progress,
+        );
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _restoreScrollFromHistory();
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _restoreScrollFromHistory() async {
+    final id = _historyId;
+    if (id == null) return;
+    try {
+      final item = await _historyService.getById(id);
+      if (item == null || item.progress <= 0.01) return;
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      if (!mounted || !_scroll.hasClients) return;
+      final max = _scroll.position.maxScrollExtent;
+      if (max <= 0) return;
+      _restoringScroll = true;
+      _scroll.jumpTo((item.progress * max).clamp(0.0, max));
+      setState(() => _progress = item.progress.clamp(0.0, 1.0));
+      _restoringScroll = false;
+    } catch (_) {
+      _restoringScroll = false;
+    }
+  }
+
 
   Future<void> _load() async {
     setState(() {
@@ -93,6 +174,7 @@ class _OfflineReaderScreenState extends State<OfflineReaderScreen> {
           _episode = ep;
           _loading = false;
         });
+        _recordHistory();
       } else {
         // try story first
         final s = await _service.getOfflineStory(widget.itemId);
@@ -102,6 +184,7 @@ class _OfflineReaderScreenState extends State<OfflineReaderScreen> {
             _story = s;
             _loading = false;
           });
+        _recordHistory();
           return;
         }
         // maybe episode id without novelId query — search all novels
@@ -115,6 +198,7 @@ class _OfflineReaderScreenState extends State<OfflineReaderScreen> {
                 _episode = e;
                 _loading = false;
               });
+        _recordHistory();
               return;
             }
           }
@@ -127,6 +211,7 @@ class _OfflineReaderScreenState extends State<OfflineReaderScreen> {
         _error = e.toString();
         _loading = false;
       });
+        _recordHistory();
     }
   }
 
