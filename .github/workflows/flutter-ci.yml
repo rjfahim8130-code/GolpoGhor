@@ -246,17 +246,43 @@ jobs:
           # do not print passwords in full CI log if possible — show keys only
           cut -d= -f1 android/key.properties
 
+      - name: Prefetch Gradle plugins (retry on 429)
+        run: |
+          set +e
+          cd android
+          for attempt in 1 2 3; do
+            ./gradlew --version && exit 0
+            # gradlew may be missing until flutter generates it
+            break
+          done
+          cd ..
+          true
+
       - name: Build release APK (obfuscated)
         run: |
-          flutter build apk --release \
-            --obfuscate \
-            --split-debug-info=build/debug-info \
-            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
-            --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }} \
-            --dart-define=R2_ACCOUNT_ID=${{ secrets.R2_ACCOUNT_ID }} \
-            --dart-define=R2_PUBLIC_BASE_URL=${{ secrets.R2_PUBLIC_BASE_URL }} \
-            --dart-define=R2_BUCKET=${{ secrets.R2_BUCKET }}
+          set +e
+          # Maven Central sometimes returns 429 Too Many Requests — retry
+          for attempt in 1 2 3 4 5; do
+            echo "=== APK build attempt $attempt ==="
+            flutter build apk --release \
+              --obfuscate \
+              --split-debug-info=build/debug-info \
+              --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+              --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+              --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }} \
+              --dart-define=R2_ACCOUNT_ID=${{ secrets.R2_ACCOUNT_ID }} \
+              --dart-define=R2_PUBLIC_BASE_URL=${{ secrets.R2_PUBLIC_BASE_URL }} \
+              --dart-define=R2_BUCKET=${{ secrets.R2_BUCKET }}
+            status=$?
+            if [ $status -eq 0 ]; then
+              echo "Build succeeded on attempt $attempt"
+              exit 0
+            fi
+            echo "Build failed (exit $status). Waiting before retry..."
+            sleep $((attempt * 45))
+          done
+          echo "All build attempts failed"
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

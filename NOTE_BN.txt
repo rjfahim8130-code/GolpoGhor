@@ -1,8 +1,9 @@
-CI error: kotlinOptions / jvmTarget deprecated as hard errors on AGP 9.
+এরর: Maven Central / plugins.gradle.org → HTTP 429 Too Many Requests
 
-Fixed:
-- removed kotlinOptions { jvmTarget = ... }
-- added kotlin { compilerOptions { jvmTarget.set(JVM_17) } }
-- android.newDsl=false (Flutter template compatible)
-- AGP 9.3.1 + Kotlin 2.4.20 (Flutter recommended mins)
-- Gradle 9.5.0 (already)
+এটা কোড বাগ নয় — সার্ভার রেট-লিমিট।
+
+ফিক্স:
+1) flutter build ৫ বার রিট্রাই (45s × attempt অপেক্ষা)
+2) Gradle HTTP timeout + repository retries
+
+শুধু Re-run job দিয়েও কখনো সমাধান হয়; এই প্যাচ রিট্রাই অটো করে।
