@@ -11,7 +11,7 @@ import '../../../../core/services/offline_service.dart';
 import '../../../../core/services/reading_history_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/time_ago.dart';
-import '../../../../core/widgets/empty_view.dart';
+import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../routing/route_names.dart';
 import '../../../home/presentation/widgets/novel_card.dart';
